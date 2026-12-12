@@ -1,34 +1,27 @@
-# Environment Variables & Secrets
+# Environment variables & secrets
 .env
 *.local
 
-# Database
-db.sqlite3
-db.sqlite3-journal
+# Local databases
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 
-# Bytecode & Caches
+# Bytecode & tool caches
 __pycache__/
-*.pyc
 *.py[cod]
-*$py.class
+.pytest_cache/
+.ruff_cache/
 
-# Static & Media Assets
-staticfiles/
-media/
-
-# Virtual Environment
+# Virtual environment
 .venv/
 venv/
-ENV/
 
-# Logs & Temporary Files
+# Logs
 *.log
-local_settings.py
 
-# IDE & Editor Metadata
+# Editors
 .idea/
 .vscode/
 *.swp
-
-# Node Dependencies
-node_modules/

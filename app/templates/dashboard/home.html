@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Operations & Financial Analytics | Global-IMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b u-border">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-medium u-text">Financial & Operations</h1>
+            <p class="mt-1 text-sm u-text-secondary">{{ current_month_name }}</p>
+        </div>
+        <span class="text-xs font-mono-code tabular-nums u-text-muted">Period: {{ current_month_name }}</span>
+    </div>
+
+    <!-- 1. KPI Summary Strip -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-xl u-card divide-y sm:divide-y-0 sm:divide-x divide-slate-800/40">
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted">Monthly revenue</p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums u-text">₹{{ total_revenue|floatformat(2) }}</p>
+            <p class="mt-1 text-xs u-text-muted">Sales orders this month</p>
+        </div>
+
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted">Cost of goods sold</p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums u-text">₹{{ total_cogs|floatformat(2) }}</p>
+            <p class="mt-1 text-xs u-text-muted">Moving average basis</p>
+        </div>
+
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted">Gross profit</p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums text-cyan-400">₹{{ gross_profit|floatformat(2) }}</p>
+            <p class="mt-1 text-xs u-text-muted">Revenue minus COGS</p>
+        </div>
+
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted">Inventory value</p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums u-text">₹{{ total_inventory_value|floatformat(2) }}</p>
+            <p class="mt-1 text-xs u-text-muted">Active stock valuation</p>
+        </div>
+    </section>
+
+    <!-- 2. Revenue & COGS Trend Chart -->
+    <section aria-label="Financial Trends Chart" class="rounded-xl u-card p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b u-border gap-3">
+            <div>
+                <h2 class="text-sm font-medium u-text">Sales revenue vs. cost of goods sold</h2>
+                <p class="text-xs u-text-muted mt-0.5">Trailing 6 months (INR)</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs u-text-secondary">
+                <div class="flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-cyan-500"></span>
+                    <span>Revenue</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                    <span>COGS</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                    <span>Gross profit</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 relative h-80 w-full">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{{ sales_trend|json_script("sales-trend-data") }}
+<!-- Chart.js: exact version + integrity hash, so a tampered or changed CDN file is refused -->
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js"
+    integrity="sha384-4W8gMhOYqk0FPg9sAMkb3g/P2fXtzbUyDUUgMlA1EEig8z/U/13EYUjErc1H382b"
+    crossorigin="anonymous"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('salesChart').getContext('2d');
+
+        function chartColors() {
+            const light = document.documentElement.getAttribute('data-theme') === 'light';
+            return light
+                ? { grid: 'rgba(23, 23, 23, 0.08)', tick: '#737373', tipBg: '#ffffff', tipTitle: '#171717', tipBody: '#525252', tipBorder: 'rgba(23, 23, 23, 0.12)' }
+                : { grid: 'rgba(237, 237, 237, 0.08)', tick: '#787880', tipBg: '#19191b', tipTitle: '#ededed', tipBody: '#a1a1a6', tipBorder: 'rgba(237, 237, 237, 0.12)' };
+        }
+        const themeColors = chartColors();
+
+        const salesTrend = JSON.parse(document.getElementById('sales-trend-data').textContent);
+        const labels = salesTrend.labels;
+        const revenueData = salesTrend.revenue;
+        const cogsData = salesTrend.cogs;
+        const grossMarginData = revenueData.map((rev, idx) => rev - cogsData[idx]);
+
+        const salesChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Revenue (₹)',
+                        data: revenueData,
+                        borderColor: '#22d3ee',
+                        backgroundColor: 'rgba(34, 211, 238, 0.12)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: '#22d3ee',
+                        pointHoverRadius: 5,
+                        pointRadius: 3,
+                    },
+                    {
+                        label: 'COGS (₹)',
+                        data: cogsData,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                        borderWidth: 1.5,
+                        fill: false,
+                        tension: 0.3,
+                        pointBackgroundColor: '#f59e0b',
+                        pointHoverRadius: 4,
+                        pointRadius: 2.5,
+                    },
+                    {
+                        label: 'Gross Profit (₹)',
+                        data: grossMarginData,
+                        borderColor: '#4cc38a',
+                        borderWidth: 1.5,
+                        borderDash: [4, 4],
+                        fill: false,
+                        tension: 0.3,
+                        pointBackgroundColor: '#4cc38a',
+                        pointHoverRadius: 4,
+                        pointRadius: 2.5,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: themeColors.tipBg,
+                        titleColor: themeColors.tipTitle,
+                        bodyColor: themeColors.tipBody,
+                        borderColor: themeColors.tipBorder,
+                        borderWidth: 1,
+                        padding: 12,
+                        boxPadding: 6,
+                        usePointStyle: true,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: themeColors.grid, drawBorder: false },
+                        ticks: { color: themeColors.tick, font: { family: 'system-ui', size: 11 } }
+                    },
+                    y: {
+                        grid: { color: themeColors.grid, drawBorder: false },
+                        ticks: {
+                            color: themeColors.tick,
+                            font: { family: 'ui-monospace', size: 11 },
+                            callback: function(value) { return '₹' + value.toLocaleString('en-IN'); }
+                        }
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('themechange', function () {
+            const c = chartColors();
+            const tip = salesChart.options.plugins.tooltip;
+            tip.backgroundColor = c.tipBg;
+            tip.titleColor = c.tipTitle;
+            tip.bodyColor = c.tipBody;
+            tip.borderColor = c.tipBorder;
+            ['x', 'y'].forEach(function (axis) {
+                salesChart.options.scales[axis].grid.color = c.grid;
+                salesChart.options.scales[axis].ticks.color = c.tick;
+            });
+            salesChart.update('none');
+        });
+    });
+</script>
+{% endblock %}

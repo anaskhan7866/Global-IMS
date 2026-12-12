@@ -1,0 +1,727 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory & Products | Global-IMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-6 border-b u-border">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-medium u-text">Inventory Management</h1>
+            <p class="mt-1 text-sm u-text-secondary">Manage core box products, add or remove stock</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+            <button
+                type="button"
+                id="newProductBtn"
+                onclick="openNewProductModal()"
+                class="inline-flex items-center gap-2 h-10 px-4 rounded-lg u-raised text-sm font-medium u-text transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            >
+                <svg class="w-4 h-4 u-text-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>New Product</span>
+            </button>
+
+            <!-- Mode Toggle (Add vs Remove) -->
+            <div class="inline-flex rounded-lg p-1 u-raised">
+                <button
+                    type="button"
+                    id="tabBtnAdd"
+                    onclick="switchFormMode('add')"
+                    class="h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 u-accent-btn"
+                >
+                    Add Stock
+                </button>
+                <button
+                    type="button"
+                    id="tabBtnRemove"
+                    onclick="switchFormMode('remove')"
+                    class="h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 u-text-secondary u-hover-text"
+                >
+                    Remove Stock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Stock by Product -->
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-medium u-text">Total Stock</h2>
+                <p class="text-xs u-text-muted mt-0.5">Finished goods in pieces, raw material in tonnes</p>
+            </div>
+            <span class="text-xs font-mono-code tabular-nums u-text-muted">
+                {{ items|length }} product{{ items|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {% for item in items %}
+            <div class="p-5 rounded-xl u-card transition-colors duration-150">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-1.5 h-1.5 rounded-full shrink-0 {% if item.current_stock == 0 %}bg-rose-500{% elif item.current_stock < 10 %}bg-amber-400{% else %}bg-emerald-400{% endif %}"></span>
+                            <h3 class="text-sm font-medium u-text truncate" title="{{ item.name }}">
+                                {{ item.name }}
+                            </h3>
+                        </div>
+                        <p class="text-xs u-text-muted mt-1 product-type">{% if item.type == 'Raw Material' %}Raw Material{% else %}Finished Good{% endif %}</p>
+                    </div>
+                    {% if item.current_stock == 0 %}
+                    <span class="text-xs px-2 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300 shrink-0">Out</span>
+                    {% elif item.current_stock < 10 %}
+                    <span class="text-xs px-2 py-0.5 rounded bg-amber-950/50 border border-amber-800/40 text-amber-300 shrink-0">Low</span>
+                    {% endif %}
+                </div>
+
+                <div class="mt-4 pt-3 border-t u-border flex items-baseline gap-1.5">
+                    <span class="text-2xl font-medium font-mono-code tabular-nums u-text">
+                        {{ item.stock_display }}
+                    </span>
+                    <span class="text-xs u-text-muted">{{ item.unit_label }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full p-8 rounded-xl u-card text-center u-text-secondary">
+                <p class="text-sm font-medium u-text">No products in stock</p>
+                <p class="text-xs u-text-muted mt-1">Use the form below to add stock for your first product</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Inventory Form Card (Add Stock / Remove Stock) -->
+    <div id="addInventoryCard" class="rounded-xl u-card overflow-hidden transition-colors duration-150">
+        <div class="p-4 sm:p-5 border-b u-border flex items-center justify-between">
+            <div>
+                <h2 id="formTitle" class="text-base font-medium u-text">Add Inventory Stock</h2>
+                <p id="formSubtitle" class="text-xs u-text-secondary mt-0.5">Select a product and quantity</p>
+            </div>
+            <span id="formBadge" class="text-xs font-medium px-2.5 py-1 rounded u-raised u-text-secondary">Add</span>
+        </div>
+
+        <form method="post" action="{{ url('add-inventory') }}" id="inventoryForm" class="p-4 sm:p-6 space-y-5">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" id="formActionInput" value="add_stock">
+            <input type="hidden" name="item_id" id="addStockItemId" value="">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label for="product_name" class="block text-xs font-medium u-text-secondary">
+                        Name of the Product <span class="text-rose-400">*</span>
+                    </label>
+                    <select
+                        name="name"
+                        id="product_name"
+                        required
+                        class="w-full h-10 px-3 rounded-lg u-raised u-text text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer"
+                    >
+                        <option value="" disabled selected>Select product</option>
+                        <optgroup label="Finished Goods (pieces)">
+                        {% for opt in add_stock_finished %}
+                        <option value="{{ opt.name }}"{% if opt.id %} data-item-id="{{ opt.id }}"{% endif %} data-unit="pcs">{{ opt.name }}</option>
+                        {% endfor %}
+                        </optgroup>
+                        {% if raw_items %}
+                        <optgroup label="Raw Material (tonnes)">
+                        {% for item in raw_items %}
+                        <option value="{{ item.name }}" data-item-id="{{ item.id }}" data-unit="tonnes">{{ item.name }}</option>
+                        {% endfor %}
+                        </optgroup>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="quantity" class="block text-xs font-medium u-text-secondary">
+                        <span id="qtyLabelText">Quantity <span class="text-rose-400">*</span></span>
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="number"
+                            step="any"
+                            min="0.001"
+                            name="quantity"
+                            id="quantity"
+                            required
+                            placeholder="50"
+                            class="w-full h-10 px-3 pr-16 rounded-lg u-raised u-text placeholder-slate-500 text-sm font-mono-code tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                        >
+                        <span id="qtyUnitBadge" class="absolute right-3 top-2.5 text-xs u-text-muted font-mono-code pointer-events-none">pcs</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Preview Strip -->
+            <div id="previewBanner" class="px-4 py-3 rounded-lg u-raised flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                <span id="previewStatusText" class="u-text-secondary">Select a product and enter quantity</span>
+                <span id="calcQuantity" class="font-mono-code tabular-nums font-medium u-text">0 pcs</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-end gap-2">
+                <button
+                    type="reset"
+                    id="resetBtn"
+                    class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium transition-colors duration-150"
+                >
+                    Reset
+                </button>
+                <button
+                    type="submit"
+                    id="submitBtn"
+                    class="inline-flex items-center gap-2 h-10 px-5 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                    <span id="submitBtnText">Add Inventory</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- All Products Table -->
+    <div class="rounded-xl u-card overflow-hidden">
+        <div class="p-4 sm:p-5 border-b u-border flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h2 class="text-sm font-medium u-text">All Products Inventory Details</h2>
+                <span class="text-xs font-mono-code tabular-nums u-text-muted">{{ items|length }} items</span>
+            </div>
+
+            <div class="relative w-full md:w-64">
+                <input
+                    type="text"
+                    id="tableSearch"
+                    placeholder="Search"
+                    class="w-full h-9 pl-9 pr-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                >
+                <svg class="w-4 h-4 u-text-muted absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-800/40 text-left text-sm" id="productsTable">
+                <thead>
+                    <tr class="text-xs font-medium u-text-muted border-b u-border">
+                        <th class="py-3 pl-6 pr-3 font-medium">Name of Product</th>
+                        <th class="px-3 py-3 font-medium text-right">Quantity</th>
+                        <th class="py-3 pl-3 pr-6 font-medium text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/30" id="tableBody">
+                    {% for item in items %}
+                    <tr class="product-row u-row-hover transition-colors duration-150">
+                        <td class="whitespace-nowrap py-3 pl-6 pr-3">
+                            <div class="font-medium u-text product-name">{{ item.name }}</div>
+                            <div class="text-xs u-text-muted mt-0.5 product-type">{% if item.type == 'Raw Material' %}Raw Material{% else %}Finished Good{% endif %}</div>
+                        </td>
+
+                        <td class="whitespace-nowrap px-3 py-3 text-right font-mono-code tabular-nums">
+                            <span class="font-medium {% if item.current_stock == 0 %}text-rose-400{% elif item.current_stock < 10 %}text-amber-400{% else %}u-text{% endif %}">
+                                {{ item.stock_display }}
+                            </span>
+                            <span class="text-xs u-text-muted ml-1">{{ item.unit_label }}</span>
+                        </td>
+
+                        <td class="whitespace-nowrap py-3 pl-3 pr-6 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onclick="fillQuickAdd('{{ item.name|escapejs }}', '{{ item.id }}')"
+                                    class="h-8 px-3 rounded-md u-raised u-text-secondary u-hover-text text-xs font-medium transition-colors duration-150"
+                                >
+                                    Add
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="openEditProductModal('{{ item.id }}', '{{ item.name|escapejs }}', '{{ item.stock_display }}', '{{ item.unit_label|escapejs }}')"
+                                    class="h-8 px-3 rounded-md u-raised u-text-secondary u-hover-text text-xs font-medium transition-colors duration-150"
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="openRemoveStockModal('{{ item.id }}', '{{ item.name|escapejs }}', '{{ item.stock_display }}', '{{ item.unit_label|escapejs }}')"
+                                    class="h-8 px-3 rounded-md u-raised u-text-muted hover:text-rose-400 text-xs font-medium transition-colors duration-150"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr id="emptyTableRow">
+                        <td colspan="3" class="py-12 text-center u-text-secondary">
+                            <p class="text-sm font-medium u-text">No products found in inventory</p>
+                            <p class="text-xs u-text-muted mt-1">Use the form above to create your first product</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div class="md:hidden divide-y divide-slate-800/40" id="mobileProductsCards">
+            {% for item in items %}
+            <div class="product-row p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-base font-medium u-text product-name truncate">{{ item.name }}</h3>
+                        <p class="text-xs u-text-muted mt-0.5 product-type">{% if item.type == 'Raw Material' %}Raw Material{% else %}Finished Good{% endif %}</p>
+                    </div>
+                    <div class="text-right shrink-0 font-mono-code tabular-nums">
+                        <span class="text-base font-medium {% if item.current_stock == 0 %}text-rose-400{% elif item.current_stock < 10 %}text-amber-400{% else %}u-text{% endif %}">
+                            {{ item.stock_display }}
+                        </span>
+                        <span class="text-xs u-text-muted ml-1">{{ item.unit_label }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button
+                        type="button"
+                        onclick="fillQuickAdd('{{ item.name|escapejs }}', '{{ item.id }}')"
+                        class="h-11 rounded-lg u-raised u-text text-xs font-medium transition-colors duration-150"
+                    >
+                        Add
+                    </button>
+                    <button
+                        type="button"
+                        onclick="openEditProductModal('{{ item.id }}', '{{ item.name|escapejs }}', '{{ item.stock_display }}', '{{ item.unit_label|escapejs }}')"
+                        class="h-11 rounded-lg u-raised u-text text-xs font-medium transition-colors duration-150"
+                    >
+                        Edit
+                    </button>
+                    <button
+                        type="button"
+                        onclick="openRemoveStockModal('{{ item.id }}', '{{ item.name|escapejs }}', '{{ item.stock_display }}', '{{ item.unit_label|escapejs }}')"
+                        class="h-11 rounded-lg u-raised text-rose-400 text-xs font-medium transition-colors duration-150"
+                    >
+                        Remove
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <div class="py-12 text-center u-text-secondary p-4">
+                <p class="text-sm font-medium u-text">No products in stock</p>
+                <p class="text-xs u-text-muted mt-1">Add your first product above</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create New Product -->
+<div id="newProductModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden" role="dialog" aria-modal="true" aria-labelledby="newProductTitle">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl u-card shadow-lg">
+        <div class="px-6 py-4 border-b u-border flex items-center justify-between">
+            <div>
+                <h3 id="newProductTitle" class="text-base font-medium u-text">Create New Product</h3>
+                <p class="text-xs u-text-muted mt-0.5">Finished goods in pieces, raw material in tonnes</p>
+            </div>
+            <button type="button" onclick="closeNewProductModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form method="post" action="{{ url('add-inventory') }}" id="newProductForm" class="p-6 space-y-4">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" value="add_product">
+
+            <fieldset class="space-y-1.5">
+                <legend class="block text-xs font-medium u-text-secondary mb-1.5">Type <span class="text-rose-400">*</span></legend>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="np-type-option flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer text-center border-cyan-600 u-card">
+                        <input type="radio" name="type" value="Finished Good" class="sr-only" checked>
+                        <span class="text-sm font-medium u-text">Finished Good</span>
+                        <span class="text-xs u-text-muted">Pieces</span>
+                    </label>
+                    <label class="np-type-option flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer text-center u-border u-raised">
+                        <input type="radio" name="type" value="Raw Material" class="sr-only">
+                        <span class="text-sm font-medium u-text">Raw Material</span>
+                        <span class="text-xs u-text-muted">Tonnes</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="space-y-1.5">
+                <label for="npName" id="npNameLabel" class="block text-xs font-medium u-text-secondary">Name of the Product <span class="text-rose-400">*</span></label>
+                <input type="text" name="name" id="npName" required maxlength="255" autocomplete="off"
+                       placeholder="PQ with Lid"
+                       class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="npQuantity" id="npQuantityLabel" class="block text-xs font-medium u-text-secondary">Quantity (pieces) <span class="text-rose-400">*</span></label>
+                <div class="relative">
+                    <input type="number" name="quantity" id="npQuantity" required min="0" step="1" inputmode="numeric" placeholder="50"
+                           class="w-full h-10 px-3 pr-16 rounded-lg u-raised u-text placeholder-slate-500 text-sm font-mono-code tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <span id="npUnitBadge" class="absolute right-3 top-2.5 text-xs u-text-muted font-mono-code pointer-events-none">pcs</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-4 border-t u-border">
+                <button type="button" onclick="closeNewProductModal()"
+                        class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium">Cancel</button>
+                <button type="submit"
+                        class="h-10 px-4 rounded-lg u-accent-btn text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    Create Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Remove Stock -->
+<div id="removeStockModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-lg rounded-xl u-card shadow-lg p-6 space-y-5">
+        <div class="flex items-center justify-between border-b u-border pb-4">
+            <h3 class="text-base font-medium u-text">Remove Stock</h3>
+            <button type="button" onclick="closeRemoveStockModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form method="post" action="{{ url('add-inventory') }}" class="space-y-4">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" value="remove_stock">
+            <input type="hidden" name="item_id" id="modalItemId">
+
+            <div class="p-3 rounded-lg u-raised flex items-center justify-between">
+                <div>
+                    <span class="text-xs u-text-muted block">Product</span>
+                    <span id="modalProductName" class="text-sm font-medium u-text mt-0.5 block">Product Name</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs u-text-muted block">Available</span>
+                    <span id="modalCurrentStock" class="text-sm font-mono-code tabular-nums font-medium u-text">0 pcs</span>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="modalQuantity" class="block text-xs font-medium u-text-secondary">
+                    Quantity to Remove <span class="text-rose-400">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="modalQuantity"
+                        min="0.001"
+                        step="any"
+                        required
+                        placeholder="10"
+                        class="w-full h-10 px-3 pr-16 rounded-lg u-raised u-text placeholder-slate-500 font-mono-code tabular-nums text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    >
+                    <span id="modalUomBadge" class="absolute right-3 top-2.5 text-xs u-text-muted font-mono-code pointer-events-none">units</span>
+                </div>
+                <p id="modalMaxHelp" class="text-xs u-text-muted">Enter a quantity up to available stock</p>
+            </div>
+
+            <div class="pt-4 border-t u-border flex items-center justify-end gap-2">
+                <button
+                    type="button"
+                    onclick="closeRemoveStockModal()"
+                    class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="submit"
+                    class="h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                >
+                    Remove Stock
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Edit Product Details -->
+<div id="editProductModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-lg rounded-xl u-card shadow-lg p-6 space-y-5">
+        <div class="flex items-center justify-between border-b u-border pb-4">
+            <h3 class="text-base font-medium u-text">Edit Product Details</h3>
+            <button type="button" onclick="closeEditProductModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form method="post" action="{{ url('add-inventory') }}" class="space-y-4">
+            {{ csrf_input() }}
+            <input type="hidden" name="action" value="edit_product">
+            <input type="hidden" name="item_id" id="editModalItemId">
+
+            <div class="space-y-1.5">
+                <label for="editModalName" class="block text-xs font-medium u-text-secondary">
+                    Name of the Product <span class="text-rose-400">*</span>
+                </label>
+                <input
+                    type="text"
+                    name="name"
+                    id="editModalName"
+                    required
+                    maxlength="255"
+                    autocomplete="off"
+                    placeholder="Product name"
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="editModalQuantity" class="block text-xs font-medium u-text-secondary">
+                    Quantity in Stock <span class="text-rose-400">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="editModalQuantity"
+                        min="0"
+                        step="any"
+                        required
+                        placeholder="50"
+                        class="w-full h-10 px-3 pr-16 rounded-lg u-raised u-text placeholder-slate-500 font-mono-code tabular-nums text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                    >
+                    <span id="editModalUnitBadge" class="absolute right-3 top-2.5 text-xs u-text-muted font-mono-code pointer-events-none">pcs</span>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t u-border flex items-center justify-end gap-2">
+                <button
+                    type="button"
+                    onclick="closeEditProductModal()"
+                    class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="submit"
+                    class="h-10 px-4 rounded-lg u-accent-btn text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                >
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const productNameInput = document.getElementById('product_name');
+    const quantityInput = document.getElementById('quantity');
+    const previewStatusText = document.getElementById('previewStatusText');
+    const calcQuantity = document.getElementById('calcQuantity');
+    let currentMode = 'add';
+
+    function escapeHtml(text) {
+        return String(text).replace(/[&<>"']/g, ch => (
+            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+        ));
+    }
+
+    function currentUnit() {
+        const opt = productNameInput.options[productNameInput.selectedIndex];
+        return (opt && opt.dataset.unit) || 'pcs';
+    }
+
+    function updateCalculations() {
+        const valName = escapeHtml(productNameInput.value.trim());
+        const qty = parseFloat(quantityInput.value) || 0;
+        const unit = currentUnit();
+        calcQuantity.textContent = `${qty > 0 ? qty : 0} ${unit}`;
+
+        if (currentMode === 'add') {
+            if (valName && qty > 0) {
+                previewStatusText.innerHTML = `Adding ${qty} ${unit} to <span class="font-medium u-text">${valName}</span>`;
+            } else if (valName) {
+                previewStatusText.innerHTML = `Selected <span class="font-medium u-text">${valName}</span>`;
+            } else {
+                previewStatusText.textContent = 'Select a product and enter quantity';
+            }
+        } else {
+            if (valName && qty > 0) {
+                previewStatusText.innerHTML = `<span class="text-rose-400">Removing</span> ${qty} ${unit} from ${valName}`;
+            } else if (valName) {
+                previewStatusText.innerHTML = `Selected <span class="font-medium u-text">${valName}</span>`;
+            } else {
+                previewStatusText.textContent = 'Select a product and enter quantity to remove';
+            }
+        }
+    }
+
+    function switchFormMode(mode) {
+        currentMode = mode;
+        const formActionInput = document.getElementById('formActionInput');
+        const formTitle = document.getElementById('formTitle');
+        const formSubtitle = document.getElementById('formSubtitle');
+        const formBadge = document.getElementById('formBadge');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const submitBtn = document.getElementById('submitBtn');
+        const tabBtnAdd = document.getElementById('tabBtnAdd');
+        const tabBtnRemove = document.getElementById('tabBtnRemove');
+
+        if (mode === 'remove') {
+            formActionInput.value = 'remove_stock';
+            formTitle.textContent = 'Remove Inventory Stock';
+            formSubtitle.textContent = 'Select product and quantity to deduct';
+            formBadge.textContent = 'Remove';
+            submitBtnText.textContent = 'Confirm Remove Stock';
+            submitBtn.className = 'inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-rose-500';
+            tabBtnAdd.className = 'h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 u-text-secondary u-hover-text';
+            tabBtnRemove.className = 'h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 bg-rose-600 text-white';
+        } else {
+            formActionInput.value = 'add_stock';
+            formTitle.textContent = 'Add Inventory Stock';
+            formSubtitle.textContent = 'Select a product and quantity';
+            formBadge.textContent = 'Add';
+            submitBtnText.textContent = 'Add Inventory';
+            submitBtn.className = 'inline-flex items-center gap-2 h-10 px-5 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500';
+            tabBtnAdd.className = 'h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 u-accent-btn';
+            tabBtnRemove.className = 'h-8 px-3 rounded-md text-xs font-medium transition-colors duration-150 u-text-secondary u-hover-text';
+        }
+        updateCalculations();
+    }
+
+    function applySelectedUnit() {
+        const opt = productNameInput.options[productNameInput.selectedIndex];
+        const unit = (opt && opt.dataset.unit) || 'pcs';
+        const itemIdInput = document.getElementById('addStockItemId');
+        if (itemIdInput) itemIdInput.value = (opt && opt.dataset.itemId) || '';
+        document.getElementById('qtyUnitBadge').textContent = unit;
+        quantityInput.step = unit === 'tonnes' ? '0.001' : '1';
+        quantityInput.min = unit === 'tonnes' ? '0.001' : '1';
+    }
+    productNameInput.addEventListener('change', applySelectedUnit);
+    productNameInput.addEventListener('input', updateCalculations);
+    productNameInput.addEventListener('change', updateCalculations);
+    quantityInput.addEventListener('input', updateCalculations);
+
+    function fillQuickAdd(name, itemId) {
+        switchFormMode('add');
+        const options = Array.from(productNameInput.options);
+        const match = (itemId && options.find(o => o.dataset.itemId === String(itemId))) || options.find(o => o.value === name);
+        if (match) {
+            productNameInput.selectedIndex = options.indexOf(match);
+        } else {
+            const opt = new Option(name, name, true, true);
+            if (itemId) opt.dataset.itemId = String(itemId);
+            productNameInput.add(opt);
+        }
+        applySelectedUnit();
+        quantityInput.focus();
+        updateCalculations();
+
+        const formCard = document.getElementById('addInventoryCard');
+        if (formCard) {
+            formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            formCard.classList.add('ring-2', 'ring-cyan-500');
+            setTimeout(() => formCard.classList.remove('ring-2', 'ring-cyan-500'), 1000);
+        }
+    }
+
+    const removeModal = document.getElementById('removeStockModal');
+    const modalItemId = document.getElementById('modalItemId');
+    const modalProductName = document.getElementById('modalProductName');
+    const modalCurrentStock = document.getElementById('modalCurrentStock');
+    const modalQuantity = document.getElementById('modalQuantity');
+    const modalUomBadge = document.getElementById('modalUomBadge');
+    const modalMaxHelp = document.getElementById('modalMaxHelp');
+
+    function openRemoveStockModal(id, name, stock, uom) {
+        modalItemId.value = id;
+        modalProductName.textContent = name;
+        modalCurrentStock.textContent = `${stock} ${uom}`;
+        modalUomBadge.textContent = uom || 'units';
+        modalQuantity.value = '';
+        modalQuantity.max = stock;
+        modalQuantity.step = uom === 'tonnes' ? '0.001' : '1';
+        modalQuantity.min = uom === 'tonnes' ? '0.001' : '1';
+        modalMaxHelp.textContent = `Available: ${stock} ${uom}`;
+        removeModal.classList.remove('hidden');
+        setTimeout(() => modalQuantity.focus(), 100);
+    }
+    function closeRemoveStockModal() { removeModal.classList.add('hidden'); }
+
+    const editModal = document.getElementById('editProductModal');
+    const editModalItemId = document.getElementById('editModalItemId');
+    const editModalName = document.getElementById('editModalName');
+    const editModalQuantity = document.getElementById('editModalQuantity');
+
+    function openEditProductModal(id, name, stock, unit) {
+        document.getElementById('editModalUnitBadge').textContent = unit || 'pcs';
+        editModalQuantity.step = unit === 'tonnes' ? '0.001' : '1';
+        editModalItemId.value = id;
+        editModalName.value = name;
+        editModalQuantity.value = stock;
+        editModal.classList.remove('hidden');
+        setTimeout(() => editModalName.focus(), 100);
+    }
+    function closeEditProductModal() { editModal.classList.add('hidden'); }
+
+    const newProductModal = document.getElementById('newProductModal');
+    const npTypeOptions = document.querySelectorAll('.np-type-option');
+    function applyNewProductType() {
+        const isRaw = document.querySelector('input[name="type"][value="Raw Material"]').checked;
+        npTypeOptions.forEach(opt => {
+            const on = opt.querySelector('input').checked;
+            opt.classList.toggle('border-cyan-600', on);
+            opt.classList.toggle('u-card', on);
+            opt.classList.toggle('u-border', !on);
+            opt.classList.toggle('u-raised', !on);
+        });
+        const qty = document.getElementById('npQuantity');
+        document.getElementById('npNameLabel').innerHTML = (isRaw ? 'Name of the Material' : 'Name of the Product') + ' <span class="text-rose-400">*</span>';
+        document.getElementById('npQuantityLabel').innerHTML = (isRaw ? 'Quantity (tonnes)' : 'Quantity (pieces)') + ' <span class="text-rose-400">*</span>';
+        document.getElementById('npUnitBadge').textContent = isRaw ? 'tonnes' : 'pcs';
+        document.getElementById('npName').placeholder = isRaw ? 'Silica Sand' : 'PQ with Lid';
+        qty.step = isRaw ? '0.001' : '1';
+        qty.inputMode = isRaw ? 'decimal' : 'numeric';
+        qty.placeholder = isRaw ? '2.5' : '50';
+    }
+    npTypeOptions.forEach(opt => opt.querySelector('input').addEventListener('change', applyNewProductType));
+
+    function openNewProductModal() {
+        applyNewProductType();
+        newProductModal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('npName').focus(), 50);
+    }
+    function closeNewProductModal() { newProductModal.classList.add('hidden'); }
+    newProductModal.addEventListener('click', function (e) { if (e.target === newProductModal) closeNewProductModal(); });
+
+    if (new URLSearchParams(window.location.search).has('new_product')) openNewProductModal();
+
+    window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            if (!newProductModal.classList.contains('hidden')) closeNewProductModal();
+            if (!removeModal.classList.contains('hidden')) closeRemoveStockModal();
+            if (!editModal.classList.contains('hidden')) closeEditProductModal();
+        }
+    });
+    removeModal.addEventListener('click', function (e) { if (e.target === removeModal) closeRemoveStockModal(); });
+    editModal.addEventListener('click', function (e) { if (e.target === editModal) closeEditProductModal(); });
+
+    const searchInput = document.getElementById('tableSearch');
+    const tableRows = document.querySelectorAll('.product-row');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const query = this.value.toLowerCase().trim();
+            tableRows.forEach(row => {
+                const nameText = row.querySelector('.product-name')?.textContent.toLowerCase() || '';
+                const typeText = row.querySelector('.product-type')?.textContent.toLowerCase() || '';
+                row.style.display = (nameText.includes(query) || typeText.includes(query)) ? '' : 'none';
+            });
+        });
+    }
+
+    const resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+            setTimeout(() => { applySelectedUnit(); updateCalculations(); }, 50);
+        });
+    }
+</script>
+{% endblock %}

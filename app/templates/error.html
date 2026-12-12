@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <script>
+        (function () {
+            var theme = 'dark';
+            try {
+                var saved = localStorage.getItem('theme');
+                if (saved === 'light' || saved === 'dark') { theme = saved; }
+                else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) { theme = 'light'; }
+            } catch (e) { }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <title>{{ title }} | Global-IMS</title>
+    <link rel="stylesheet" href="{{ static('css/app.css') }}">
+</head>
+<body class="h-full u-page font-sans antialiased flex items-center justify-center p-6">
+    <div class="u-card rounded-2xl p-8 max-w-md w-full text-center space-y-3">
+        <p class="text-xs font-medium u-text-muted">Error {{ status_code }}</p>
+        <h1 class="text-xl font-semibold u-text">{{ title }}</h1>
+        <p class="text-sm u-text-secondary">{{ detail }}</p>
+        <a href="/" class="inline-flex items-center justify-center h-10 px-4 mt-2 rounded-lg u-accent-btn text-sm font-medium">Back to Global-IMS</a>
+    </div>
+</body>
+</html>
