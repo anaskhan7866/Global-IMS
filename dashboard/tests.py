@@ -201,14 +201,9 @@ class DashboardHomeViewTestCase(TestCase):
         self.assertIn('total_cogs', context)
         self.assertIn('gross_profit', context)
         self.assertIn('total_inventory_value', context)
-        self.assertIn('low_stock_alerts', context)
+        self.assertNotIn('low_stock_alerts', context)
 
-        # Verify that only the low stock item is in the alerts queryset
-        alerts = list(context['low_stock_alerts'])
-        self.assertIn(self.low_stock_item, alerts)
-        self.assertNotIn(self.normal_stock_item, alerts)
-
-        # Verify HTML rendered content contains key elements
+        # Verify HTML rendered content uses INR and omits low stock alerts
         content = response.content.decode('utf-8')
         self.assertIn('Global-IMS', content)
         self.assertIn('salesChart', content)
@@ -219,5 +214,28 @@ class DashboardHomeViewTestCase(TestCase):
         # Chart.js is pinned to an exact version with an integrity hash
         self.assertIn('chart.js@4.4.9/dist/chart.umd.js', content)
         self.assertIn('integrity="sha384-', content)
-        self.assertIn('Precision Bolt M4', content)
+        self.assertIn('₹', content)
+        self.assertIn('INR', content)
+        self.assertNotIn('USD', content)
+        self.assertNotIn('Low Stock Replenishment Alerts', content)
+
+    def test_inactive_items_excluded_from_valuation(self):
+        inactive = Item.objects.create(
+            type=ItemType.FINISHED_GOOD,
+            name='Deleted Legacy Box',
+            current_stock=Decimal('5.0000'),
+            moving_average_cost=Decimal('100.0000'),
+            is_active=False,
+        )
+        response = self.client.get('/dashboard/')
+        self.assertEqual(response.status_code, 200)
+        # Only normal_stock_item (50 * 22 = 1100.00) + low_stock_item (4 * 0.85 = 3.40) count
+        self.assertEqual(response.context['total_inventory_value'], Decimal('1103.40'))
+        self.assertNotContains(response, inactive.name)
+
+    def test_finance_navigation_link_visible(self):
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/dashboard/"')
+        self.assertContains(response, '>Finance<')
 

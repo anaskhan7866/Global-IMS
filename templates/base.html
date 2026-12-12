@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-900">
+<html lang="en" class="h-full">
 
 <head>
     <meta charset="UTF-8">
@@ -21,282 +21,260 @@
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
-    <title>{% block title %}Global-IMS | Manufacturing & Financial Operations{% endblock %}</title>
+    <title>{% block title %}Global-IMS{% endblock %}</title>
     <!-- Pre-built, minified stylesheet (npm run build:css). No runtime CSS compiler, no web fonts. -->
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
 
-<body class="h-full bg-slate-900 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white">
+<body class="h-full u-page font-sans antialiased selection:bg-cyan-600 selection:text-white">
 
     <div class="min-h-full flex flex-col">
-        <!-- 1. FIXED LEFT SIDEBAR NAVIGATION (Desktop: >= 768px) -->
-        <aside
-            class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-50 bg-slate-950 border-r border-slate-800">
-            <!-- Brand Logo -->
-            <div class="h-16 flex items-center px-6 border-b border-slate-800/80 bg-slate-950">
-                <a href="/" class="flex items-center space-x-3">
-                    <div
-                        class="h-9 w-9 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-900/30">
-                        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        <!-- 1. FIXED LEFT SIDEBAR NAVIGATION (Desktop >= 768px) -->
+        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 z-50 u-sidebar border-r">
+            <!-- Brand Header -->
+            <div class="h-14 flex items-center px-4 border-b u-border">
+                <a href="/" class="flex items-center gap-2.5">
+                    <span class="h-7 w-7 rounded-md bg-cyan-700 text-white flex items-center justify-center shrink-0">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
-                    </div>
-                    <div>
-                        <span class="text-lg font-bold tracking-tight text-white block">Global-IMS</span>
-                        <span class="text-[10px] text-cyan-400 font-mono-code uppercase tracking-wider block">MRP II System</span>
-                    </div>
+                    </span>
+                    <span class="text-base font-semibold tracking-tight u-text">Global-IMS</span>
                 </a>
             </div>
 
             <!-- Navigation Links -->
-            <div class="flex-1 flex flex-col justify-between overflow-y-auto px-4 py-6 space-y-6">
-                <nav class="space-y-1.5" aria-label="Sidebar">
-                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Core Navigation</p>
+            <div class="flex-1 flex flex-col justify-between overflow-y-auto px-3 py-4">
+                <nav class="space-y-1" aria-label="Sidebar">
+                    <p class="px-3 mt-2 mb-2 text-xs font-medium u-text-muted">Workspace</p>
 
-                    <!-- 1. Inventory Link -->
                     <a href="/"
-                        class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 flex-shrink-0 transition {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}text-cyan-400{% else %}text-slate-400 group-hover:text-cyan-400{% endif %}"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        class="flex items-center gap-2.5 h-9 px-3 text-sm font-medium rounded-lg transition-colors duration-150 u-ease {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0 {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}text-cyan-400{% else %}u-text-muted{% endif %}"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
-                        Inventory
+                        <span>Inventory</span>
                     </a>
 
-                    <!-- 2. Employees Link -->
                     <a href="/employees/"
-                        class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition {% if '/employees/' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 flex-shrink-0 transition {% if '/employees/' in request.path %}text-cyan-400{% else %}text-slate-400 group-hover:text-slate-200{% endif %}"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        class="flex items-center gap-2.5 h-9 px-3 text-sm font-medium rounded-lg transition-colors duration-150 u-ease {% if '/employees/' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0 {% if '/employees/' in request.path %}text-cyan-400{% else %}u-text-muted{% endif %}"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        Employees
+                        <span>Employees</span>
                     </a>
 
-                    <!-- 3. Vendor Orders Link -->
                     <a href="/vendor-orders/"
-                        class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition {% if '/vendor-orders/' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 flex-shrink-0 transition {% if '/vendor-orders/' in request.path %}text-cyan-400{% else %}text-slate-400 group-hover:text-slate-200{% endif %}"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        class="flex items-center gap-2.5 h-9 px-3 text-sm font-medium rounded-lg transition-colors duration-150 u-ease {% if '/vendor-orders/' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0 {% if '/vendor-orders/' in request.path %}text-cyan-400{% else %}u-text-muted{% endif %}"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                         </svg>
-                        Vendor Orders
+                        <span>Vendor Orders</span>
                     </a>
 
-                    <!-- 4. Daily Core Box Link -->
                     <a href="/daily-core-box/"
-                        class="group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition {% if '/daily-core-box' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 flex-shrink-0 transition {% if '/daily-core-box' in request.path %}text-cyan-400{% else %}text-slate-400 group-hover:text-cyan-400{% endif %}"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20" />
+                        class="flex items-center gap-2.5 h-9 px-3 text-sm font-medium rounded-lg transition-colors duration-150 u-ease {% if '/daily-core-box' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0 {% if '/daily-core-box' in request.path %}text-cyan-400{% else %}u-text-muted{% endif %}"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20" />
                         </svg>
-                        Daily Core Box
+                        <span>Daily Core Box</span>
+                    </a>
+
+                    <a href="/dashboard/"
+                        class="flex items-center gap-2.5 h-9 px-3 text-sm font-medium rounded-lg transition-colors duration-150 u-ease {% if '/dashboard' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0 {% if '/dashboard' in request.path %}text-cyan-400{% else %}u-text-muted{% endif %}"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3v-8zm7-6h4v14h-4V7zm7-4h4v18h-4V3z" />
+                        </svg>
+                        <span>Finance</span>
                     </a>
                 </nav>
 
-                <!-- Sidebar Footer Status & Admin Link -->
-                <div class="pt-4 border-t border-slate-800/80 space-y-3">
-                    <div class="px-3 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
-                        <div class="flex items-center space-x-2">
-                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                            <span class="font-semibold text-slate-300">ACID Concurrency</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Pessimistic Row Locks Active</p>
-                    </div>
-
+                <!-- Sidebar Footer Controls -->
+                <div class="pt-4 border-t u-border space-y-2">
                     <button type="button" data-theme-toggle onclick="toggleTheme()"
-                        class="w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                        <span class="flex items-center space-x-2">
-                            <svg class="theme-icon-sun w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg><svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        class="w-full flex items-center justify-between h-9 px-3 text-xs font-medium rounded-lg u-raised u-text-secondary u-hover-text transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        <span class="flex items-center gap-2">
+                            <svg class="theme-icon-sun w-4 h-4 u-text-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                            <svg class="theme-icon-moon w-4 h-4 u-text-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                             <span class="theme-toggle-label">Light mode</span>
                         </span>
                         <span class="theme-switch" aria-hidden="true"><span class="theme-switch-knob"></span></span>
                     </button>
 
                     <a href="/admin/"
-                        class="flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition">
-                        <span class="flex items-center space-x-2">
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        class="flex items-center justify-between h-9 px-3 text-xs font-medium rounded-lg u-raised u-text-secondary u-hover-text transition-colors duration-150">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4 u-text-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Django Admin</span>
+                            <span>Admin</span>
                         </span>
-                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        <svg class="w-3.5 h-3.5 u-text-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                         </svg>
                     </a>
                 </div>
             </div>
         </aside>
 
-        <!-- 2. MOBILE TOP APP BAR (< 768px) with Safe Area & Hamburger Menu Toggle -->
+        <!-- 2. MOBILE TOP APP BAR (< 768px) -->
         <header
-            class="md:hidden fixed top-0 left-0 right-0 z-40 bg-slate-950/95 border-b border-slate-800 px-4 h-16 flex items-center justify-between"
+            class="md:hidden fixed top-0 left-0 right-0 z-40 u-sidebar border-b px-4 h-14 flex items-center justify-between"
             style="padding-top: env(safe-area-inset-top, 0px);">
-            <a href="/" class="flex items-center space-x-2.5 touch-target">
-                <div class="h-8 w-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center shadow">
-                    <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            <a href="/" class="flex items-center gap-2.5 touch-target">
+                <span class="h-7 w-7 rounded-md bg-cyan-700 text-white flex items-center justify-center shrink-0">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
-                </div>
-                <div>
-                    <span class="font-bold text-white text-base leading-tight block">Global-IMS</span>
-                    <span class="text-[9px] text-cyan-400 font-mono-code uppercase tracking-wider block">MRP System</span>
-                </div>
+                </span>
+                <span class="font-semibold u-text text-base">Global-IMS</span>
             </a>
 
-            <!-- Right Controls: Status Badge + Hamburger Toggle Button (Minimum 44x44px Touch Target) -->
-            <div class="flex items-center space-x-2">
-                <div class="flex items-center space-x-1.5 px-2 py-1 rounded-md bg-slate-900 border border-slate-800 text-[10px] text-slate-300">
-                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                    <span class="font-mono-code font-bold">ACID</span>
-                </div>
+            <div class="flex items-center gap-2">
                 <button
                     type="button"
                     data-theme-toggle
                     onclick="toggleTheme()"
-                    class="h-11 w-11 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                    <svg class="theme-icon-sun w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg><svg class="theme-icon-moon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    class="h-10 w-10 flex items-center justify-center rounded-lg u-raised u-text-secondary u-hover-text transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <svg class="theme-icon-sun w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                 </button>
                 <button
                     id="mobileMenuToggleBtn"
                     type="button"
                     onclick="toggleMobileMenu()"
-                    aria-label="Toggle Mobile Navigation Menu"
-                    class="h-11 w-11 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                    <svg id="hamburgerIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    aria-label="Toggle navigation menu"
+                    class="h-10 w-10 flex items-center justify-center rounded-lg u-raised u-text-secondary u-hover-text transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <svg id="hamburgerIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
-                    <svg id="closeIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    <svg id="closeIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
         </header>
 
-        <!-- 3. MOBILE SLIDE-OVER DRAWER MENU (< 768px) -->
-        <div id="mobileDrawerBackdrop" onclick="toggleMobileMenu()" class="fixed inset-0 z-40 bg-black/70 hidden transition-opacity md:hidden"></div>
+        <!-- 3. MOBILE DRAWER (< 768px) -->
+        <div id="mobileDrawerBackdrop" onclick="toggleMobileMenu()" class="fixed inset-0 z-40 bg-black/60 hidden transition-opacity duration-200 md:hidden"></div>
         <nav
             id="mobileDrawer"
-            class="fixed top-16 right-0 bottom-0 z-40 w-72 max-w-[85vw] bg-slate-950 border-l border-slate-800 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col justify-between p-5 overflow-y-auto">
-            <div class="space-y-4">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Navigation Menu</p>
-                <div class="space-y-2">
-                    <a href="/" onclick="toggleMobileMenu()" class="flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold transition {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            class="fixed top-14 right-0 bottom-0 z-40 w-72 u-sidebar border-l transform translate-x-full transition-transform duration-200 u-ease md:hidden flex flex-col justify-between p-4 overflow-y-auto">
+            <div class="space-y-2">
+                <p class="px-3 text-xs font-medium u-text-muted">Workspace</p>
+                <div class="space-y-1">
+                    <a href="/" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-colors duration-150 {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                         <span>Inventory</span>
                     </a>
-                    <a href="/employees/" onclick="toggleMobileMenu()" class="flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold transition {% if '/employees/' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        <span>Employees Directory</span>
+                    <a href="/employees/" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-colors duration-150 {% if '/employees/' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span>Employees</span>
                     </a>
-                    <a href="/vendor-orders/" onclick="toggleMobileMenu()" class="flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold transition {% if '/vendor-orders/' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    <a href="/vendor-orders/" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-colors duration-150 {% if '/vendor-orders/' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                         <span>Vendor Orders</span>
                     </a>
-                    <a href="/daily-core-box/" onclick="toggleMobileMenu()" class="flex items-center px-3.5 py-3 rounded-xl text-sm font-semibold transition {% if '/daily-core-box' in request.path %}bg-cyan-950 text-cyan-300 border border-cyan-800{% else %}text-slate-300 hover:bg-slate-900 hover:text-white{% endif %}">
-                        <svg class="mr-3 h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/></svg>
+                    <a href="/daily-core-box/" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-colors duration-150 {% if '/daily-core-box' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/></svg>
                         <span>Daily Core Box</span>
+                    </a>
+                    <a href="/dashboard/" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 h-10 px-3 rounded-lg text-sm font-medium transition-colors duration-150 {% if '/dashboard' in request.path %}u-nav-active{% else %}u-nav-idle{% endif %}">
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3v-8zm7-6h4v14h-4V7zm7-4h4v18h-4V3z"/></svg>
+                        <span>Finance</span>
                     </a>
                 </div>
             </div>
 
-            <div class="pt-6 border-t border-slate-800 space-y-3">
-                <a href="/admin/" class="flex items-center justify-between px-3.5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-semibold text-slate-200">
-                    <span class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span>Django Admin</span>
-                    </span>
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <div class="pt-4 border-t u-border">
+                <a href="/admin/" class="flex items-center justify-between h-10 px-3 rounded-lg u-raised text-sm font-medium u-text">
+                    <span>Admin</span>
+                    <svg class="w-4 h-4 u-text-muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </a>
-                <p class="text-[10px] text-center text-slate-500 font-mono-code">ACID Ledger Strict Concurrency</p>
             </div>
         </nav>
 
-        <!-- 4. NATIVE MOBILE BOTTOM TAB BAR (< 768px) with Touch Targets & Safe Area Insets -->
+        <!-- 4. MOBILE BOTTOM TAB BAR (< 768px) -->
         <nav
             aria-label="Mobile Navigation"
-            class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 grid grid-cols-4 items-center justify-around px-1"
+            class="md:hidden fixed bottom-0 left-0 right-0 z-40 u-sidebar border-t grid grid-cols-5 items-center px-1"
             style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
-            
-            <!-- Tab 1: Inventory -->
             <a href="/"
-                class="flex flex-col items-center justify-center py-2 px-1 text-center min-h-[48px] rounded-lg transition {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}text-cyan-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                class="flex flex-col items-center justify-center py-2 px-1 text-center h-12 rounded-lg transition-colors duration-150 {% if request.path == '/' or '/inventory' in request.path or '/add-inventory/' in request.path %}text-cyan-400 font-medium{% else %}u-text-muted u-hover-text{% endif %}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                 </svg>
-                <span class="text-[10px] mt-1 tracking-tight">Inventory</span>
+                <span class="text-xs mt-1">Inventory</span>
             </a>
 
-            <!-- Tab 2: Employees -->
             <a href="/employees/"
-                class="flex flex-col items-center justify-center py-2 px-1 text-center min-h-[48px] rounded-lg transition {% if '/employees/' in request.path %}text-cyan-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                class="flex flex-col items-center justify-center py-2 px-1 text-center h-12 rounded-lg transition-colors duration-150 {% if '/employees/' in request.path %}text-cyan-400 font-medium{% else %}u-text-muted u-hover-text{% endif %}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span class="text-[10px] mt-1 tracking-tight">Employees</span>
+                <span class="text-xs mt-1">Employees</span>
             </a>
 
-            <!-- Tab 3: Vendor Orders -->
             <a href="/vendor-orders/"
-                class="flex flex-col items-center justify-center py-2 px-1 text-center min-h-[48px] rounded-lg transition {% if '/vendor-orders/' in request.path %}text-cyan-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                class="flex flex-col items-center justify-center py-2 px-1 text-center h-12 rounded-lg transition-colors duration-150 {% if '/vendor-orders/' in request.path %}text-cyan-400 font-medium{% else %}u-text-muted u-hover-text{% endif %}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
-                <span class="text-[10px] mt-1 tracking-tight">Orders</span>
+                <span class="text-xs mt-1">Orders</span>
             </a>
 
-            <!-- Tab 4: Daily Core Box -->
             <a href="/daily-core-box/"
-                class="flex flex-col items-center justify-center py-2 px-1 text-center min-h-[48px] rounded-lg transition {% if '/daily-core-box' in request.path %}text-cyan-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/>
+                class="flex flex-col items-center justify-center py-2 px-1 text-center h-12 rounded-lg transition-colors duration-150 {% if '/daily-core-box' in request.path %}text-cyan-400 font-medium{% else %}u-text-muted u-hover-text{% endif %}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/>
                 </svg>
-                <span class="text-[10px] mt-1 tracking-tight">Daily Core</span>
+                <span class="text-xs mt-1">Daily Core</span>
+            </a>
+
+            <a href="/dashboard/"
+                class="flex flex-col items-center justify-center py-2 px-1 text-center h-12 rounded-lg transition-colors duration-150 {% if '/dashboard' in request.path %}text-cyan-400 font-medium{% else %}u-text-muted u-hover-text{% endif %}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3v-8zm7-6h4v14h-4V7zm7-4h4v18h-4V3z"/>
+                </svg>
+                <span class="text-xs mt-1">Finance</span>
             </a>
         </nav>
 
-        <!-- 5. MAIN CONTENT AREA (Responsive margins & Safe Bottom padding) -->
-        <div class="md:pl-64 flex flex-col flex-1 w-full pt-16 md:pt-0 mobile-bottom-safe">
-            <main class="flex-1 py-5 sm:py-8 px-3 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
+        <!-- 5. MAIN CONTENT AREA -->
+        <div class="md:pl-64 flex flex-col flex-1 w-full pt-14 md:pt-0 mobile-bottom-safe">
+            <main class="flex-1 py-6 px-4 sm:px-6 lg:px-8 max-w-[1440px] w-full mx-auto">
                 <!-- Global Django Alerts & Messages -->
                 {% if messages %}
-                <div class="mb-5 space-y-3">
+                <div class="mb-6 space-y-2">
                     {% for message in messages %}
-                    <div class="flex items-center justify-between p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-medium border shadow-lg transition
-                        {% if message.tags == 'error' %}bg-rose-950/80 text-rose-200 border-rose-800
-                        {% elif message.tags == 'warning' %}bg-amber-950/80 text-amber-200 border-amber-800
-                        {% elif message.tags == 'info' %}bg-blue-950/80 text-blue-200 border-blue-800
-                        {% else %}bg-emerald-950/80 text-emerald-200 border-emerald-800{% endif %}">
-                        <div class="flex items-center space-x-2.5">
+                    <div class="flex items-center justify-between p-3 rounded-lg text-sm border transition-colors duration-150
+                        {% if message.tags == 'error' %}bg-rose-950/60 text-rose-200 border-rose-800/60
+                        {% elif message.tags == 'warning' %}bg-amber-950/60 text-amber-200 border-amber-800/60
+                        {% elif message.tags == 'info' %}bg-blue-950/60 text-blue-200 border-blue-800/60
+                        {% else %}bg-emerald-950/60 text-emerald-200 border-emerald-800/60{% endif %}">
+                        <div class="flex items-center gap-2.5">
                             {% if message.tags == 'error' %}
-                            <svg class="w-5 h-5 text-rose-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             {% else %}
-                            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             {% endif %}
                             <span>{{ message }}</span>
                         </div>
-                        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white p-1">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
+                        <button onclick="this.parentElement.remove()" class="u-text-muted u-hover-text p-1" aria-label="Dismiss">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
                     </div>
@@ -309,18 +287,17 @@
                 {% endblock %}
             </main>
 
-            <footer class="border-t border-slate-800 bg-slate-950 py-5 text-center text-xs text-slate-500 mb-12 md:mb-0">
-                <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-                    <span>Global-IMS MRP &bull; Discrete Manufacturing Architecture</span>
-                    <span class="font-mono-code text-[11px]">ACID Ledger: Strict (select_for_update)</span>
+            <footer class="border-t u-border u-sidebar py-4 text-xs u-text-muted mb-12 md:mb-0">
+                <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+                    <span>Global-IMS</span>
+                    <span>Operations</span>
                 </div>
             </footer>
         </div>
     </div>
 
-    <!-- Mobile Drawer Toggle Script -->
+    <!-- Mobile Drawer & Theme Scripts -->
     <script>
-        // Light / dark mode switch (choice is remembered on this device)
         function currentTheme() {
             return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
         }
@@ -347,7 +324,7 @@
             const backdrop = document.getElementById('mobileDrawerBackdrop');
             const hamburgerIcon = document.getElementById('hamburgerIcon');
             const closeIcon = document.getElementById('closeIcon');
-            
+
             if (drawer && backdrop) {
                 const isOpen = !drawer.classList.contains('translate-x-full');
                 if (isOpen) {
@@ -367,7 +344,6 @@
     <script>
         // Instant navigation: start loading a page as soon as the pointer rests on (or a finger
         // touches) one of its links, so it is usually ready by the time the click lands.
-        // Skips other sites, downloads/exports, the admin and the current page.
         (function () {
             var done = {}, timer = null;
             function eligible(a) {
@@ -396,6 +372,22 @@
                 if (href) prefetch(href);
             }, { passive: true });
         })();
+    </script>
+    <script>
+        // Guard against double-tap duplicate POSTs on mobile
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || (form.method || '').toLowerCase() !== 'post') return;
+            if (form.dataset.submitting === '1') {
+                e.preventDefault();
+                return;
+            }
+            form.dataset.submitting = '1';
+            form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+                btn.style.opacity = '0.7';
+                btn.style.pointerEvents = 'none';
+            });
+        });
     </script>
     {% block extra_scripts %}{% endblock %}
 </body>

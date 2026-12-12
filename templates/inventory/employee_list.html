@@ -4,187 +4,131 @@
 
 {% block content %}
 <div class="space-y-6">
-    <!-- Header Banner & Action Buttons -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-800">
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-900/40">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-            </div>
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Employee Management</h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Track daily boxes manufactured per employee, monthly output, and production logs.</p>
-            </div>
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b u-border">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-medium u-text">Employees</h1>
+            <p class="mt-1 text-sm u-text-secondary">Track daily boxes manufactured per operator and monthly output</p>
         </div>
 
-        <div>
-            <!-- Add Employee Trigger Button -->
-            <button
-                id="openAddModalBtn"
-                type="button"
-                onclick="openAddEmployeeModal()"
-                class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-900/40 hover:shadow-cyan-900/60 transition focus:outline-none focus:ring-2 focus:ring-cyan-400"
-            >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                </svg>
-                <span>Add Employee</span>
-            </button>
-        </div>
+        <button
+            id="openAddModalBtn"
+            type="button"
+            onclick="openAddEmployeeModal()"
+            class="inline-flex items-center gap-2 h-10 px-4 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500 self-start sm:self-auto"
+        >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Employee</span>
+        </button>
     </div>
 
-    <!-- Employees Main Table Card -->
-    <div class="rounded-2xl bg-slate-950 border border-slate-800 shadow-xl overflow-hidden">
-        <!-- Table Header & Search -->
-        <div class="p-5 sm:p-6 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-950">
-            <div>
-                <div class="flex items-center space-x-2">
-                    <h2 class="text-lg font-bold text-white tracking-tight">Active Employees & Production</h2>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-cyan-400 border border-slate-800">
-                        {{ employees|length }} Employees
-                    </span>
-                </div>
-                <p class="text-xs text-slate-400 mt-1">Enter boxes manufactured today per operator, check monthly totals, and view daily production logs.</p>
+    <!-- Employees Ledger Card -->
+    <div class="rounded-xl u-card overflow-hidden">
+        <div class="p-4 sm:p-5 border-b u-border flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h2 class="text-sm font-medium u-text">Operators</h2>
+                <span class="text-xs font-mono-code tabular-nums u-text-muted">{{ employees|length }} active</span>
             </div>
 
-            <!-- Search Filter -->
-            <div class="relative w-full md:w-72">
+            <div class="relative w-full md:w-64">
                 <input
                     type="text"
                     id="employeeSearch"
-                    placeholder="Search employee name..."
-                    class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                    placeholder="Search"
+                    class="w-full h-9 pl-9 pr-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
-                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg class="w-4 h-4 u-text-muted absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
             </div>
         </div>
 
-        <!-- Table Display: name of employee | boxes | current month boxes | daily log | delete -->
-        <!-- 1. Desktop & Tablet Table (>= 768px) -->
+        <!-- Desktop Table -->
         <div class="hidden md:block overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-800 text-left text-sm" id="employeesTable">
-                <thead class="bg-slate-900/60 text-xs uppercase font-semibold text-slate-400">
-                    <tr>
-                        <th scope="col" class="py-3.5 pl-6 pr-3">Name of Employee</th>
-                        <th scope="col" class="px-3 py-3.5 min-w-[340px]">
-                            <span>Boxes Manufactured Today</span>
-                            <span class="text-[10px] text-slate-500 font-normal block tracking-normal">Type of Box &bull; Number of Boxes</span>
-                        </th>
-                        <th scope="col" class="px-3 py-3.5">
+            <table class="min-w-full divide-y divide-slate-800/40 text-left text-sm" id="employeesTable">
+                <thead>
+                    <tr class="text-xs font-medium u-text-muted border-b u-border">
+                        <th scope="col" class="py-3 pl-6 pr-3 font-medium">Name of Employee</th>
+                        <th scope="col" class="px-3 py-3 font-medium min-w-[340px]">Boxes Manufactured Today</th>
+                        <th scope="col" class="px-3 py-3 font-medium text-right">
                             <span>Current Month Boxes</span>
-                            <span class="text-[10px] text-slate-500 font-normal block lowercase tracking-normal">Current Month Production</span>
+                            <span class="sr-only">Current Month Production</span>
                         </th>
-                        <th scope="col" class="px-3 py-3.5 text-center">Daily Log</th>
-                        <th scope="col" class="py-3.5 pl-3 pr-6 text-right">Delete</th>
+                        <th scope="col" class="px-3 py-3 font-medium text-center">Daily Log</th>
+                        <th scope="col" class="py-3 pl-3 pr-6 font-medium text-right">Delete</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60 bg-slate-950 text-slate-200" id="tableBody">
+                <tbody class="divide-y divide-slate-800/30" id="tableBody">
                     {% for emp in employees %}
-                    <tr class="employee-row hover:bg-slate-900/50 transition">
-                        <!-- 1. Name of Employee -->
-                        <td class="whitespace-nowrap py-4 pl-6 pr-3">
-                            <span class="font-bold text-white text-sm employee-name block">{{ emp.full_name }}</span>
+                    <tr class="employee-row u-row-hover transition-colors duration-150">
+                        <td class="whitespace-nowrap py-3 pl-6 pr-3">
+                            <span class="font-medium u-text employee-name block">{{ emp.full_name }}</span>
                         </td>
 
-                        <!-- 2. Boxes (Enter type of box and quantity manufactured today) -->
-                        <td class="whitespace-nowrap px-3 py-4">
-                            <form method="post" action="{% url 'employee-list' %}" class="flex items-center space-x-2">
+                        <td class="whitespace-nowrap px-3 py-3">
+                            <form method="post" action="{% url 'employee-list' %}" class="flex items-center gap-2">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="log_production">
                                 <input type="hidden" name="employee_id" value="{{ emp.pk }}">
-                                <div class="relative w-48">
-                                    <select
-                                        name="box_name"
-                                        required
-                                        class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs font-medium focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition appearance-none pr-7 cursor-pointer"
-                                    >
-                                        <option value="" disabled selected>Select Type of Box</option>
-                                        <option value="BQ without Lid">BQ without Lid</option>
-                                        <option value="NQ with Lid">NQ with Lid</option>
-                                        <option value="HQ with Lid">HQ with Lid</option>
-                                        <option value="Trunk (Peti)">Trunk (Peti)</option>
-                                        {% for fg in finished_goods %}
-                                        {% if fg.name != "BQ without Lid" and fg.name != "NQ with Lid" and fg.name != "HQ with Lid" and fg.name != "Trunk (Peti)" %}
-                                        <option value="{{ fg.name }}">{{ fg.name }}</option>
-                                        {% endif %}
-                                        {% endfor %}
-                                    </select>
-                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                    </div>
-                                </div>
-                                <div class="relative w-28">
-                                    <input
-                                        type="number"
-                                        name="quantity"
-                                        min="1"
-                                        required
-                                        placeholder="Boxes"
-                                        class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
-                                    >
-                                </div>
+                                <select
+                                    name="box_name"
+                                    required
+                                    class="w-48 h-9 px-2.5 rounded-lg u-raised u-text text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer"
+                                >
+                                    <option value="" disabled selected>Select box type</option>
+                                    {% include 'inventory/partials/box_type_options.html' with items=finished_goods %}
+                                </select>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    min="1"
+                                    required
+                                    placeholder="Boxes"
+                                    class="w-24 h-9 px-2.5 rounded-lg u-raised u-text placeholder-slate-500 text-xs font-mono-code tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                                >
                                 <button
                                     type="submit"
-                                    class="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-900/30 transition flex-shrink-0"
-                                    title="Save boxes manufactured by {{ emp.full_name }} today"
+                                    class="h-9 px-3 rounded-lg u-accent-btn text-xs font-medium transition-colors duration-150 shrink-0"
                                 >
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Save</span>
+                                    Save
                                 </button>
                                 {% if emp.today_boxes > 0 %}
-                                <span class="text-xs text-emerald-400 font-mono-code font-bold ml-1.5" title="Logged today">({{ emp.today_boxes }} today)</span>
+                                <span class="text-xs text-emerald-400 font-mono-code tabular-nums">({{ emp.today_boxes }} today)</span>
                                 {% endif %}
                             </form>
                         </td>
 
-                        <!-- 3. Current Month Boxes -->
-                        <td class="whitespace-nowrap px-3 py-4">
-                            <span class="text-base font-extrabold font-mono-code text-cyan-400">
-                                {{ emp.total_boxes }}
-                            </span>
-                            <span class="text-xs text-slate-400 font-mono-code ml-1">Boxes</span>
+                        <td class="whitespace-nowrap px-3 py-3 text-right font-mono-code tabular-nums">
+                            <span class="font-medium u-text">{{ emp.total_boxes }}</span>
+                            <span class="text-xs u-text-muted ml-1">boxes</span>
                         </td>
 
-                        <!-- 4. Daily Log -->
-                        <td class="whitespace-nowrap px-3 py-4 text-center">
+                        <td class="whitespace-nowrap px-3 py-3 text-center">
                             <a
                                 href="{% url 'employee-detail' emp.pk current_month %}"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-400 hover:text-cyan-300 border border-slate-800 hover:border-cyan-800 text-xs font-semibold transition"
-                                title="View daily log breakdown for {{ emp.full_name }}"
+                                class="inline-flex items-center justify-center h-8 px-3 rounded-md u-raised u-text-secondary u-hover-text text-xs font-medium transition-colors duration-150"
                             >
-                                <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                                </svg>
-                                <span>Daily Log</span>
+                                Daily Log
                             </a>
                         </td>
 
-                        <!-- 5. Delete -->
-                        <td class="whitespace-nowrap py-4 pl-3 pr-6 text-right">
+                        <td class="whitespace-nowrap py-3 pl-3 pr-6 text-right">
                             <button
                                 type="button"
                                 onclick="openDeleteEmployeeModal('{{ emp.pk }}', '{{ emp.full_name|escapejs }}')"
-                                class="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 hover:text-white border border-rose-800 text-xs font-semibold transition shadow-sm"
-                                title="Delete employee {{ emp.full_name }}"
+                                class="h-8 px-3 rounded-md u-raised u-text-muted hover:text-rose-400 text-xs font-medium transition-colors duration-150"
                             >
-                                <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                                <span>Delete</span>
+                                Delete
                             </button>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" class="py-12 text-center text-slate-500">
-                            <svg class="h-10 w-10 mx-auto text-slate-700 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                            <p class="text-sm font-semibold text-slate-400">No active employees found.</p>
-                            <p class="text-xs text-slate-500 mt-1">Click the "Add Employee" button above to register an employee.</p>
+                        <td colspan="5" class="py-12 text-center u-text-secondary">
+                            <p class="text-sm font-medium u-text">No active employees found</p>
+                            <p class="text-xs u-text-muted mt-1">Use Add Employee to register an operator</p>
                         </td>
                     </tr>
                     {% endfor %}
@@ -192,129 +136,92 @@
             </table>
         </div>
 
-        <!-- 2. Mobile Stacked Employees Cards (< 768px) with 44px Touch Targets -->
-        <div class="md:hidden divide-y divide-slate-800/80 bg-slate-950" id="mobileEmployeesCards">
+        <!-- Mobile Stacked Cards -->
+        <div class="md:hidden divide-y divide-slate-800/40" id="mobileEmployeesCards">
             {% for emp in employees %}
-            <div class="employee-row p-4 space-y-3.5 transition hover:bg-slate-900/40">
+            <div class="employee-row p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center space-x-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-cyan-950/80 border border-cyan-800/60 text-cyan-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
-                            {{ emp.first_name|slice:":1"|upper }}
-                        </div>
-                        <span class="font-bold text-white text-base employee-name truncate">{{ emp.full_name }}</span>
-                    </div>
-                    <div class="text-right flex-shrink-0">
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Month Total</span>
-                        <span class="text-sm font-extrabold font-mono-code text-cyan-400">{{ emp.total_boxes }} <span class="text-[10px] text-slate-400 font-normal">Boxes</span></span>
+                    <span class="font-medium u-text text-base employee-name truncate">{{ emp.full_name }}</span>
+                    <div class="text-right shrink-0 font-mono-code tabular-nums">
+                        <span class="text-xs u-text-muted">Month:</span>
+                        <span class="text-sm font-medium u-text ml-1">{{ emp.total_boxes }}</span>
                     </div>
                 </div>
 
-                <!-- Touch-friendly inline logging form for mobile -->
-                <form method="post" action="{% url 'employee-list' %}" class="space-y-2 pt-1 pb-1">
+                <form method="post" action="{% url 'employee-list' %}" class="space-y-2">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="log_production">
                     <input type="hidden" name="employee_id" value="{{ emp.pk }}">
 
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Record Today's Production
+                    <div class="flex items-center justify-between text-xs u-text-secondary">
+                        <span>Today's output</span>
                         {% if emp.today_boxes > 0 %}
-                        <span class="text-emerald-400 font-mono-code normal-case font-bold ml-1">({{ emp.today_boxes }} logged today)</span>
+                        <span class="text-emerald-400 font-mono-code tabular-nums">({{ emp.today_boxes }} today)</span>
                         {% endif %}
-                    </label>
+                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div class="relative">
-                            <select
-                                name="box_name"
-                                required
-                                class="w-full px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-medium focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition appearance-none pr-8 cursor-pointer"
-                            >
-                                <option value="" disabled selected>Select Type of Box</option>
-                                <option value="BQ without Lid">BQ without Lid</option>
-                                <option value="NQ with Lid">NQ with Lid</option>
-                                <option value="HQ with Lid">HQ with Lid</option>
-                                <option value="Trunk (Peti)">Trunk (Peti)</option>
-                                {% for fg in finished_goods %}
-                                {% if fg.name != "BQ without Lid" and fg.name != "NQ with Lid" and fg.name != "HQ with Lid" and fg.name != "Trunk (Peti)" %}
-                                <option value="{{ fg.name }}">{{ fg.name }}</option>
-                                {% endif %}
-                                {% endfor %}
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </div>
-                        </div>
+                        <select
+                            name="box_name"
+                            required
+                            class="w-full h-11 px-3 rounded-lg u-raised u-text text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer"
+                        >
+                            <option value="" disabled selected>Select box type</option>
+                            {% include 'inventory/partials/box_type_options.html' with items=finished_goods %}
+                        </select>
 
-                        <div class="flex items-center space-x-2">
+                        <div class="flex items-center gap-2">
                             <input
                                 type="number"
                                 name="quantity"
                                 min="1"
                                 required
                                 placeholder="Qty"
-                                class="w-full px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                                class="w-full h-11 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm font-mono-code tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500"
                             >
                             <button
                                 type="submit"
-                                class="inline-flex items-center justify-center space-x-1 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-900/30 transition flex-shrink-0 active:bg-cyan-700"
+                                class="h-11 px-4 rounded-lg u-accent-btn text-xs font-medium shrink-0"
                             >
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <span>Save</span>
+                                Save
                             </button>
                         </div>
                     </div>
                 </form>
 
-                <!-- 44px Action Buttons: Daily Log & Delete -->
-                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/80">
+                <div class="grid grid-cols-2 gap-2 pt-1">
                     <a
                         href="{% url 'employee-detail' emp.pk current_month %}"
-                        class="inline-flex items-center justify-center space-x-1.5 px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-slate-800 text-xs font-semibold transition active:bg-slate-700"
+                        class="inline-flex items-center justify-center h-11 px-3 rounded-lg u-raised u-text text-xs font-medium"
                     >
-                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                        </svg>
-                        <span>Daily Log</span>
+                        Daily Log
                     </a>
                     <button
                         type="button"
                         onclick="openDeleteEmployeeModal('{{ emp.pk }}', '{{ emp.full_name|escapejs }}')"
-                        class="inline-flex items-center justify-center space-x-1.5 px-3 py-2.5 min-h-[44px] rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800 text-xs font-semibold transition active:bg-rose-800"
+                        class="inline-flex items-center justify-center h-11 px-3 rounded-lg u-raised text-rose-400 text-xs font-medium"
                     >
-                        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                        <span>Delete</span>
+                        Delete
                     </button>
                 </div>
             </div>
             {% empty %}
-            <div class="py-12 text-center text-slate-500 p-4">
-                <p class="text-sm font-semibold text-slate-400">No active employees found.</p>
-                <p class="text-xs text-slate-500 mt-1">Click "Add Employee" above to register an employee.</p>
+            <div class="py-12 text-center u-text-secondary p-4">
+                <p class="text-sm font-medium u-text">No active employees found</p>
+                <p class="text-xs u-text-muted mt-1">Tap Add Employee above to register an operator</p>
             </div>
             {% endfor %}
         </div>
     </div>
 </div>
 
-<!-- Modal: Add New Employee -->
-<div id="addEmployeeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 hidden transition-opacity">
-    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl p-5 sm:p-6 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-cyan-950 border border-cyan-800 text-cyan-400 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white tracking-tight">Add New Employee</h3>
-                    <p class="text-xs text-slate-400">Register employee for manufacturing tracking</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeAddEmployeeModal()" class="text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+<!-- Modal: Add Employee -->
+<div id="addEmployeeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-xl u-card shadow-lg p-6 space-y-5">
+        <div class="flex items-center justify-between border-b u-border pb-4">
+            <h3 class="text-base font-medium u-text">Add Employee</h3>
+            <button type="button" onclick="closeAddEmployeeModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
@@ -324,8 +231,8 @@
             <input type="hidden" name="is_active" value="on">
 
             <div class="space-y-1.5">
-                <label for="first_name" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                    First Name <span class="text-rose-400">*</span>
+                <label for="first_name" class="block text-xs font-medium u-text-secondary">
+                    First name <span class="text-rose-400">*</span>
                 </label>
                 <input
                     type="text"
@@ -333,14 +240,14 @@
                     id="first_name"
                     required
                     autocomplete="off"
-                    placeholder="e.g. Marcus"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition font-medium"
+                    placeholder="Ravi"
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
             </div>
 
             <div class="space-y-1.5">
-                <label for="last_name" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                    Last Name <span class="text-rose-400">*</span>
+                <label for="last_name" class="block text-xs font-medium u-text-secondary">
+                    Last name <span class="text-rose-400">*</span>
                 </label>
                 <input
                     type="text"
@@ -348,125 +255,93 @@
                     id="last_name"
                     required
                     autocomplete="off"
-                    placeholder="e.g. Vance"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition font-medium"
+                    placeholder="Kumar"
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
             </div>
 
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-end space-x-3">
+            <div class="pt-4 border-t u-border flex items-center justify-end gap-2">
                 <button
                     type="button"
                     onclick="closeAddEmployeeModal()"
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition"
+                    class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
-                    class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold shadow-lg shadow-cyan-950/50 transition focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                    class="h-10 px-4 rounded-lg u-accent-btn text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
-                    <span>Save Employee</span>
+                    Save Employee
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Modal: Delete Employee Confirmation -->
-<div id="deleteEmployeeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 hidden transition-opacity">
-    <div class="relative w-full max-w-md rounded-2xl bg-slate-950 border border-rose-900/60 shadow-2xl overflow-hidden p-6 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-rose-950 text-rose-400 flex items-center justify-center border border-rose-800">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white tracking-tight">Delete Employee</h3>
-                    <p class="text-xs text-rose-400 font-medium">Remove from employee directory</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeDeleteEmployeeModal()" class="text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+<!-- Modal: Delete Employee -->
+<div id="deleteEmployeeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-md rounded-xl u-card shadow-lg p-6 space-y-5">
+        <div class="flex items-center justify-between border-b u-border pb-4">
+            <h3 class="text-base font-medium u-text">Delete Employee</h3>
+            <button type="button" onclick="closeDeleteEmployeeModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
-        <p class="text-xs text-slate-300">
-            Are you sure you want to delete employee <span id="deleteModalEmployeeName" class="font-bold text-white"></span>? This will remove them from active tracking.
+        <p class="text-sm u-text-secondary">
+            Remove <span id="deleteModalEmployeeName" class="font-medium u-text"></span> from active tracking?
         </p>
 
-        <form method="post" action="{% url 'employee-list' %}" class="flex items-center justify-end space-x-3 pt-2 border-t border-slate-800">
+        <form method="post" action="{% url 'employee-list' %}" class="flex items-center justify-end gap-2 pt-4 border-t u-border">
             {% csrf_token %}
             <input type="hidden" name="action" value="delete">
             <input type="hidden" name="employee_id" id="deleteModalEmployeeId">
             <button
                 type="button"
                 onclick="closeDeleteEmployeeModal()"
-                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition"
+                class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium"
             >
                 Cancel
             </button>
             <button
                 type="submit"
-                class="inline-flex items-center space-x-2 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-950/60 transition"
+                class="h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors duration-150"
             >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                <span>Yes, Delete</span>
+                Delete
             </button>
         </form>
     </div>
 </div>
 
-<!-- Datalist for manual box typing suggestions -->
-<datalist id="boxes_datalist">
-    {% for fg in finished_goods %}
-    <option value="{{ fg.name }}">
-    {% endfor %}
-</datalist>
-
 <script>
-    // Add Employee Modal
     const addModal = document.getElementById('addEmployeeModal');
     const firstNameInput = document.getElementById('first_name');
-
     function openAddEmployeeModal() {
         addModal.classList.remove('hidden');
         setTimeout(() => firstNameInput.focus(), 100);
     }
+    function closeAddEmployeeModal() { addModal.classList.add('hidden'); }
 
-    function closeAddEmployeeModal() {
-        addModal.classList.add('hidden');
-    }
-
-    // Delete Employee Modal
     const deleteModal = document.getElementById('deleteEmployeeModal');
     const deleteModalEmployeeId = document.getElementById('deleteModalEmployeeId');
     const deleteModalEmployeeName = document.getElementById('deleteModalEmployeeName');
-
     function openDeleteEmployeeModal(id, name) {
         deleteModalEmployeeId.value = id;
-        deleteModalEmployeeName.textContent = `"${name}"`;
+        deleteModalEmployeeName.textContent = name;
         deleteModal.classList.remove('hidden');
     }
+    function closeDeleteEmployeeModal() { deleteModal.classList.add('hidden'); }
 
-    function closeDeleteEmployeeModal() {
-        deleteModal.classList.add('hidden');
-    }
-
-    // Close on Escape or Outside click
     window.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             if (!addModal.classList.contains('hidden')) closeAddEmployeeModal();
             if (!deleteModal.classList.contains('hidden')) closeDeleteEmployeeModal();
         }
     });
-    addModal.addEventListener('click', function (e) {
-        if (e.target === addModal) closeAddEmployeeModal();
-    });
-    deleteModal.addEventListener('click', function (e) {
-        if (e.target === deleteModal) closeDeleteEmployeeModal();
-    });
+    addModal.addEventListener('click', function (e) { if (e.target === addModal) closeAddEmployeeModal(); });
+    deleteModal.addEventListener('click', function (e) { if (e.target === deleteModal) closeDeleteEmployeeModal(); });
 
-    // Live search filter
     const searchInput = document.getElementById('employeeSearch');
     const tableRows = document.querySelectorAll('.employee-row');
     if (searchInput) {
@@ -474,14 +349,9 @@
             const query = this.value.toLowerCase().trim();
             tableRows.forEach(row => {
                 const nameText = row.querySelector('.employee-name')?.textContent.toLowerCase() || '';
-                if (nameText.includes(query)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                row.style.display = nameText.includes(query) ? '' : 'none';
             });
         });
     }
-
 </script>
 {% endblock %}

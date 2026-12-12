@@ -190,6 +190,8 @@ def process_manufacturing_order(
     # Record workforce productivity log if an employee is specified
     production_log = None
     if employee is not None:
+        if quantity_to_build != quantity_to_build.to_integral_value():
+            raise ValidationError("Production log quantity must be a whole number of units.")
         production_log = ProductionLog.objects.create(
             employee=employee,
             item=fg_locked,

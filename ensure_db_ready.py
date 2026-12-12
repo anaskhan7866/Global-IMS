@@ -70,15 +70,8 @@ def ensure_tables():
             except Exception:
                 pass
 
-        # Apply all remaining migrations with --fake-initial
-        try:
-            call_command('migrate', '--fake-initial')
-        except Exception as e:
-            print(f"migrate --fake-initial notice: {e}")
-            try:
-                call_command('migrate', '--fake')
-            except Exception:
-                pass
+        # Apply remaining migrations (--fake-initial only skips already-existing initial tables)
+        call_command('migrate', '--fake-initial')
 
     # Configure the 'admin' superuser ONLY from the DJANGO_SUPERUSER_PASSWORD environment
     # variable. There is deliberately no built-in default password, and the password is

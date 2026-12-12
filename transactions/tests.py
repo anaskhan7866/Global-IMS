@@ -238,3 +238,18 @@ class TransactionalIntegrityTestCase(TestCase):
 
         po.refresh_from_db()
         self.assertEqual(po.status, PurchaseOrderStatus.DELIVERED)
+
+    def test_manufacturing_with_employee_rejects_fractional_quantity(self):
+        from django.core.exceptions import ValidationError
+        employee = Employee.objects.create(first_name='Sam', last_name='Lee', is_active=True)
+        process_purchase_order(
+            vendor=self.vendor, item=self.gi_sheet,
+            quantity=Decimal('10.0000'), unit_price=Decimal('50.0000'), reference_id='PO-FRAC'
+        )
+        with self.assertRaises(ValidationError):
+            process_manufacturing_order(
+                finished_good=self.gi_box,
+                quantity_to_build=Decimal('0.5'),
+                reference_id='WO-FRAC',
+                employee=employee,
+            )

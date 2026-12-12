@@ -1381,7 +1381,7 @@ class EmployeeAndVendorOrderViewsTestCase(TestCase):
 
         response = self.client.get(reverse('add-inventory'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'data-unit="pcs">Empty Core Box</option>', count=2)  # Add Stock + Edit dropdowns
+        self.assertContains(response, 'data-unit="pcs">Empty Core Box</option>', count=1)  # Add Stock dropdown
         self.assertNotContains(response, 'product-name">Empty Core Box')
         self.assertNotContains(response, 'title="Empty Core Box"')
         self.assertNotContains(response, 'openDeleteProductModal')
@@ -2354,3 +2354,139 @@ class ThemeToggleTestCase(TestCase):
                 # The theme script runs in <head>, before the stylesheet, so there is no flash
                 head = html.split('</head>')[0]
                 self.assertLess(head.index("setAttribute('data-theme'"), head.index('css/app.css'))
+
+
+class AuditRegressionTestCase(TestCase):
+    """Covers fixes from the codebase audit: month selector, item collisions, whole pieces, contacts, pagination."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_user(username='auditor', password='SecretPassword123!'))
+
+    def test_employee_detail_month_query_param_overrides_path_month(self):
+        from django.urls import reverse
+        from inventory.models import Employee
+        emp = Employee.objects.create(first_name='Asha', last_name='Patel')
+        other_month = 1 if datetime.date.today().month != 1 else 2
+        res = self.client.get(reverse('employee-detail', kwargs={'pk': emp.pk, 'month': datetime.date.today().month}), {'month': other_month})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context['selected_month'], other_month)
+
+    def test_add_stock_by_item_id_separates_same_name_raw_and_finished(self):
+        from django.urls import reverse
+        fg = Item.objects.create(name='Sand', type=ItemType.FINISHED_GOOD, current_stock=Decimal('5'))
+        rm = Item.objects.create(name='Sand', type=ItemType.RAW_MATERIAL, current_stock=Decimal('1.5'))
+        res = self.client.post(reverse('add-inventory'), {'action': 'add_stock', 'item_id': rm.pk, 'name': 'Sand', 'quantity': '2.25'})
+        self.assertEqual(res.status_code, 302)
+        fg.refresh_from_db()
+        rm.refresh_from_db()
+        self.assertEqual(fg.current_stock, Decimal('5'))
+        self.assertEqual(rm.current_stock, Decimal('3.75'))
+
+    def test_finished_good_rejects_fractional_pieces_across_actions(self):
+        from django.urls import reverse
+        fg = Item.objects.create(name='Whole Box', type=ItemType.FINISHED_GOOD, current_stock=Decimal('5'))
+        url = reverse('add-inventory')
+        for payload in (
+            {'action': 'add_stock', 'item_id': fg.pk, 'name': 'Whole Box', 'quantity': '0.4'},
+            {'action': 'remove_stock', 'item_id': fg.pk, 'quantity': '0.4'},
+            {'action': 'edit_product', 'item_id': fg.pk, 'name': 'Whole Box', 'quantity': '2.5'},
+        ):
+            res = self.client.post(url, payload, follow=True)
+            self.assertContains(res, 'whole number of pieces')
+        fg.refresh_from_db()
+        self.assertEqual(fg.current_stock, Decimal('5'))
+
+    def test_edit_product_allows_new_typo_name_and_blocks_duplicate(self):
+        from django.urls import reverse
+        box_a = Item.objects.create(name='Typo Boxx', type=ItemType.FINISHED_GOOD, current_stock=Decimal('5'))
+        Item.objects.create(name='Existing Box', type=ItemType.FINISHED_GOOD, current_stock=Decimal('3'))
+        url = reverse('add-inventory')
+
+        # Duplicate target is rejected
+        dup_res = self.client.post(url, {'action': 'edit_product', 'item_id': box_a.pk, 'name': 'Existing Box', 'quantity': '5'}, follow=True)
+        self.assertContains(dup_res, 'already exists')
+        box_a.refresh_from_db()
+        self.assertEqual(box_a.name, 'Typo Boxx')
+
+        # New corrected name succeeds
+        ok_res = self.client.post(url, {'action': 'edit_product', 'item_id': box_a.pk, 'name': 'Corrected Box', 'quantity': '5'})
+        self.assertEqual(ok_res.status_code, 302)
+        box_a.refresh_from_db()
+        self.assertEqual(box_a.name, 'Corrected Box')
+
+    def test_duplicate_contact_names_do_not_crash_daily_core_box_or_vendor_orders(self):
+        from django.urls import reverse
+        from inventory.models import Company
+        Contact.objects.create(type=ContactType.VENDOR, company_name='Dual Co')
+        Contact.objects.create(type=ContactType.CLIENT, company_name='Dual Co')
+
+        res = self.client.post(reverse('daily-core-box-list'), {'action': 'add_company', 'company_name': 'Dual Co'})
+        self.assertEqual(res.status_code, 302)
+        self.assertTrue(Company.objects.filter(name='Dual Co').exists())
+
+        res_po = self.client.post(reverse('vendor-order-list'), {
+            'action': 'add_order', 'company_name': 'Dual Co', 'box_name': 'NQ with Lid', 'quantity': '10',
+        })
+        self.assertEqual(res_po.status_code, 302)
+
+    def test_daily_core_box_detail_paginates_over_50_entries(self):
+        from django.urls import reverse
+        from inventory.models import Company, DailyCoreBoxDispatch
+        company = Company.objects.create(name='Busy Client')
+        DailyCoreBoxDispatch.objects.bulk_create([
+            DailyCoreBoxDispatch(company=company, box_type='NQ with Lid', quantity=2)
+            for _ in range(55)
+        ])
+        url = reverse('daily-core-box-detail', kwargs={'pk': company.pk})
+        p1 = self.client.get(url)
+        self.assertEqual(len(p1.context['dispatches']), 50)
+        self.assertEqual(p1.context['total_core_boxes'], 110)
+        self.assertTrue(p1.context['has_next'])
+        p2 = self.client.get(url, {'page': 2})
+        self.assertEqual(len(p2.context['dispatches']), 5)
+        self.assertFalse(p2.context['has_next'])
+
+    def test_admin_login_uses_graphite_ui_and_authenticates(self):
+        from django.contrib.auth.models import User
+        from django.test import Client
+
+        User.objects.create_superuser(username='loginstaff', email='staff@example.com', password='SecretPassword123!')
+        anon = Client()
+
+        get_res = anon.get('/admin/login/', {'next': '/'})
+        self.assertEqual(get_res.status_code, 200)
+        html = get_res.content.decode()
+        self.assertIn('css/app.css', html)
+        self.assertIn('data-theme-toggle', html)
+        self.assertIn('u-card', html)
+        self.assertIn('id="login-form"', html)
+        self.assertIn('id="login-submit-btn"', html)
+        for disallowed in ('admin/css/login.css', 'backdrop-blur', 'bg-gradient-', 'font-extrabold'):
+            self.assertNotIn(disallowed, html)
+
+        bad_res = anon.post('/admin/login/', {'username': 'loginstaff', 'password': 'wrong', 'next': '/'})
+        self.assertEqual(bad_res.status_code, 200)
+        self.assertIn('u-alert-error', bad_res.content.decode())
+
+        ok_res = anon.post('/admin/login/', {'username': 'loginstaff', 'password': 'SecretPassword123!', 'next': '/'})
+        self.assertRedirects(ok_res, '/')
+
+    def test_admin_panel_uses_graphite_theme(self):
+        from django.contrib.auth.models import User
+        from django.test import Client
+
+        staff = User.objects.create_superuser(username='paneladmin', email='panel@example.com', password='SecretPassword123!')
+        client = Client()
+        client.force_login(staff)
+
+        for url in ('/admin/', '/admin/auth/user/', '/admin/password_change/'):
+            with self.subTest(url=url):
+                res = client.get(url)
+                self.assertEqual(res.status_code, 200)
+                html = res.content.decode()
+                self.assertIn('css/admin_graphite.css', html)
+                self.assertIn('u-admin-brand', html)
+                self.assertIn('u-admin-user-pill', html)
+                self.assertNotIn('Welcome,', html)
+

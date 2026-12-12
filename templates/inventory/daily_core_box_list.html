@@ -4,39 +4,17 @@
 
 {% block content %}
 <div class="space-y-6">
-    <!-- Title & Action Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-800">
-        <div class="flex items-center space-x-3">
-            <div
-                class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-900/40">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20" />
-                </svg>
-            </div>
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Daily Core Box Dispatches</h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                    Track daily core boxes taken by client companies, view date-wise dispatch histories, and monitor
-                    total volume.
-                </p>
-            </div>
-        </div>
+    <!-- Header -->
+    <div class="pb-6 border-b u-border">
+        <h1 class="text-2xl sm:text-3xl font-medium u-text">Daily Core Box Dispatches</h1>
+        <p class="mt-1 text-sm u-text-secondary">Track daily core boxes dispatched to client companies</p>
     </div>
 
-    <!-- 1. TOP SECTION: ADD COMPANY NAME FORM -->
-    <div class="rounded-2xl bg-slate-950 border border-slate-800 shadow-xl p-5 sm:p-6">
-        <div class="flex items-center space-x-2 pb-3 mb-4 border-b border-slate-800/80">
-            <span class="p-1.5 rounded-lg bg-cyan-950 text-cyan-400 border border-cyan-800">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                </svg>
-            </span>
-            <div>
-                <h2 class="text-base font-bold text-white tracking-tight">Add Company Name</h2>
-                <p class="text-xs text-slate-400">Register a new client company that takes core boxes.</p>
-            </div>
+    <!-- 1. Add Company -->
+    <div class="rounded-xl u-card p-4 sm:p-5 space-y-3">
+        <div>
+            <h2 class="text-sm font-medium u-text">Add Company</h2>
+            <p class="text-xs u-text-muted mt-0.5">Register a client company</p>
         </div>
 
         <form method="post" action="{% url 'daily-core-box-list' %}"
@@ -46,42 +24,26 @@
 
             <div class="flex-1">
                 <label for="company_name_input" class="sr-only">Company Name</label>
-                <div class="relative">
-                    <input type="text" name="company_name" id="company_name_input"
-                        placeholder="Enter company name (e.g. JSC, SK Khetan, Apex, etc.)..." required
-                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
-                    <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                </div>
+                <input type="text" name="company_name" id="company_name_input"
+                    placeholder="Company name (e.g. JSC, SK Khetan)" required
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
             </div>
 
             <button type="submit"
-                class="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-sm font-bold shadow-lg shadow-cyan-900/40 hover:shadow-cyan-900/60 transition focus:outline-none focus:ring-2 focus:ring-cyan-400 whitespace-nowrap">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500 whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Add Company</span>
             </button>
         </form>
     </div>
 
-    <!-- 2. DAILY ENTRY SECTION: RECORD DAILY CORE BOX -->
-    <div class="rounded-2xl bg-slate-950 border border-slate-800 shadow-xl p-5 sm:p-6">
-        <div class="flex items-center space-x-2 pb-3 mb-4 border-b border-slate-800/80">
-            <span class="p-1.5 rounded-lg bg-blue-950 text-blue-400 border border-blue-800">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-            </span>
-            <div>
-                <h2 class="text-base font-bold text-white tracking-tight">Record Daily Core Box Taken</h2>
-                <p class="text-xs text-slate-400">Select or enter company name, core box type, quantity, and click Save.
-                </p>
-            </div>
+    <!-- 2. Record Daily Core Box Taken -->
+    <div class="rounded-xl u-card p-4 sm:p-5 space-y-4">
+        <div>
+            <h2 class="text-sm font-medium u-text">Record Daily Core Box Taken</h2>
+            <p class="text-xs u-text-muted mt-0.5">Enter company, box type, quantity, and optional gate-pass details</p>
         </div>
 
         <form method="post" action="{% url 'daily-core-box-list' %}" enctype="multipart/form-data"
@@ -89,211 +51,137 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="add_entry">
 
-            <!-- 1. Company Name -->
-            <div class="lg:col-span-1">
-                <label for="entry_company_name"
-                    class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                    Company Name <span class="text-rose-400">*</span>
+            <div>
+                <label for="entry_company_name" class="block text-xs font-medium u-text-secondary mb-1.5">
+                    Company name <span class="text-rose-400">*</span>
                 </label>
-                <div class="relative">
-                    <input type="text" name="company_name" id="entry_company_name" list="companyDatalist"
-                        placeholder="Select or enter company..." required autocomplete="off"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
-                    <datalist id="companyDatalist">
-                        {% for comp in companies %}
-                        <option value="{{ comp.name }}"></option>
-                        {% endfor %}
-                    </datalist>
-                </div>
+                <input type="text" name="company_name" id="entry_company_name" list="companyDatalist"
+                    placeholder="Select or type company" required autocomplete="off"
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
+                <datalist id="companyDatalist">
+                    {% for comp in companies %}
+                    <option value="{{ comp.name }}"></option>
+                    {% endfor %}
+                </datalist>
             </div>
 
-            <!-- 2. Type of Core Box -->
-            <div class="space-y-1.5">
-                <label for="entry_box_type"
-                    class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <div>
+                <label for="entry_box_type" class="block text-xs font-medium u-text-secondary mb-1.5">
                     Type of Core Box <span class="text-rose-400">*</span>
                 </label>
-                <div class="relative">
-                    <select
-                        name="box_type"
-                        id="entry_box_type"
-                        required
-                        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition font-medium appearance-none pr-10 cursor-pointer"
-                    >
-                        <option value="" disabled selected>-- Select Type of Core Box --</option>
-                        <option value="BQ without Lid">BQ without Lid</option>
-                        <option value="NQ with Lid">NQ with Lid</option>
-                        <option value="HQ with Lid">HQ with Lid</option>
-                        <option value="Trunk (Peti)">Trunk (Peti)</option>
-                        {% for item in box_items %}
-                        {% if item.name != "BQ without Lid" and item.name != "NQ with Lid" and item.name != "HQ with Lid" and item.name != "Trunk (Peti)" %}
-                        <option value="{{ item.name }}">{{ item.name }}</option>
-                        {% endif %}
-                        {% endfor %}
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </div>
-                </div>
+                <select
+                    name="box_type"
+                    id="entry_box_type"
+                    required
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer"
+                >
+                    <option value="" disabled selected>Select box type</option>
+                    {% include 'inventory/partials/box_type_options.html' with items=box_items %}
+                </select>
             </div>
 
-
-
-            <!-- 3. Quantity -->
             <div>
-                <label for="entry_quantity"
-                    class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label for="entry_quantity" class="block text-xs font-medium u-text-secondary mb-1.5">
                     Quantity <span class="text-rose-400">*</span>
                 </label>
-                <input type="number" name="quantity" id="entry_quantity" min="1" placeholder="e.g. 50" required
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-sm font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
+                <input type="number" name="quantity" id="entry_quantity" min="1" placeholder="50" required
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm font-mono-code tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
             </div>
 
-            <!-- 4. Date -->
             <div>
-                <label for="entry_date"
-                    class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                <label for="entry_date" class="block text-xs font-medium u-text-secondary mb-1.5">
                     Date
                 </label>
                 <input type="date" name="dispatch_date" id="entry_date" value="{{ today|date:'Y-m-d' }}"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
+                    class="w-full h-10 px-3 rounded-lg u-raised u-text text-sm font-mono-code tabular-nums focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
             </div>
 
-            <!-- 5-8. Optional: Gate Pass No., Vehicle No., Location To, Image -->
             {% include 'inventory/partials/dispatch_extra_fields.html' with prefix='entry' %}
 
-            <!-- Save Button -->
             <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
                 <button type="submit"
-                    class="w-full sm:w-auto min-w-[180px] inline-flex items-center justify-center space-x-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-bold shadow-lg shadow-emerald-900/40 hover:shadow-emerald-900/60 transition focus:outline-none focus:ring-2 focus:ring-emerald-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>Save Entry</span>
+                    class="w-full sm:w-auto h-10 px-5 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    Save Entry
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- 3. ALL COMPANIES DIRECTORY TABLE -->
-    <section aria-label="Companies Directory"
-        class="rounded-2xl bg-slate-950 border border-slate-800 shadow-xl overflow-hidden">
-        <!-- Table Header & Live Search -->
-        <div
-            class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-950">
-            <div class="flex items-center space-x-2">
-                <span
-                    class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">
-                    All Companies
-                </span>
-                <span class="text-xs text-slate-500">({{ companies|length }} companies)</span>
-                <span class="hidden sm:inline text-xs text-slate-400">&bull; Click on any company name to view date-wise
-                    details</span>
+    <!-- 3. Companies Directory -->
+    <section aria-label="Companies Directory" class="rounded-xl u-card overflow-hidden">
+        <div class="p-4 sm:p-5 border-b u-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h2 class="text-sm font-medium u-text">Companies</h2>
+                <span class="text-xs font-mono-code tabular-nums u-text-muted">{{ companies|length }}</span>
             </div>
 
-            <!-- Live Search Bar -->
-            <div class="relative w-full sm:w-72">
-                <input type="text" id="companySearch" placeholder="Search company name..."
-                    class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
-                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="companySearch" placeholder="Search"
+                    class="w-full h-9 pl-9 pr-3 rounded-lg u-raised u-text placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
+                <svg class="w-4 h-4 u-text-muted absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
             </div>
         </div>
 
-        <!-- 1. Desktop & Tablet Table (>= 768px) -->
+        <!-- Desktop Table -->
         <div class="hidden md:block overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-800 text-left text-sm" id="companiesTable">
-                <thead class="bg-slate-900/60 text-xs uppercase font-semibold text-slate-400">
-                    <tr>
-                        <th scope="col" class="py-3.5 pl-6 pr-3">Company Name</th>
-                        <th scope="col" class="px-3 py-3.5">Total Core Boxes Taken</th>
-                        <th scope="col" class="px-3 py-3.5">Total Dispatches</th>
-                        <th scope="col" class="px-3 py-3.5">Last Dispatch Date</th>
-                        <th scope="col" class="py-3.5 pl-3 pr-6 text-right">Actions</th>
+            <table class="min-w-full divide-y divide-slate-800/40 text-left text-sm" id="companiesTable">
+                <thead>
+                    <tr class="text-xs font-medium u-text-muted border-b u-border">
+                        <th scope="col" class="py-3 pl-6 pr-3 font-medium">Company name</th>
+                        <th scope="col" class="px-3 py-3 font-medium text-right">Total core boxes</th>
+                        <th scope="col" class="px-3 py-3 font-medium text-right">Dispatches</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Last dispatch</th>
+                        <th scope="col" class="py-3 pl-3 pr-6 font-medium text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60 bg-slate-950 text-slate-200" id="companiesTableBody">
+                <tbody class="divide-y divide-slate-800/30" id="companiesTableBody">
                     {% for company in companies %}
-                    <tr class="company-row hover:bg-slate-900/50 transition">
-                        <!-- Company Name with Link to Detail Page -->
-                        <td class="py-4 pl-6 pr-3 font-medium">
+                    <tr class="company-row u-row-hover transition-colors duration-150">
+                        <td class="py-3 pl-6 pr-3">
                             <a href="{% url 'daily-core-box-detail' company.pk %}"
-                                class="group inline-flex items-center space-x-2 text-cyan-400 hover:text-cyan-300 font-bold transition">
-                                <div
-                                    class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs text-cyan-400 group-hover:border-cyan-600 transition">
-                                    {{ company.name|slice:":1"|upper }}
-                                </div>
-                                <span class="text-base group-hover:underline company-name-text">{{ company.name }}</span>
-                                <svg class="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 5l7 7-7 7" />
-                                </svg>
+                                class="font-medium u-text hover:text-cyan-400 transition-colors duration-150 company-name-text">
+                                {{ company.name }}
                             </a>
                         </td>
 
-                        <!-- Total Core Boxes Taken -->
-                        <td class="whitespace-nowrap px-3 py-4">
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold font-mono-code bg-cyan-950 text-cyan-300 border border-cyan-800">
-                                {{ company.total_boxes }} Boxes
-                            </span>
+                        <td class="whitespace-nowrap px-3 py-3 text-right font-mono-code tabular-nums">
+                            <span class="font-medium u-text">{{ company.total_boxes }}</span>
+                            <span class="text-xs u-text-muted ml-1">boxes</span>
                         </td>
 
-                        <!-- Dispatches Count -->
-                        <td class="whitespace-nowrap px-3 py-4 text-xs font-mono-code text-slate-400">
-                            {{ company.dispatch_count }} Dispatches
+                        <td class="whitespace-nowrap px-3 py-3 text-right text-xs font-mono-code tabular-nums u-text-secondary">
+                            {{ company.dispatch_count }}
                         </td>
 
-                        <!-- Last Dispatch Date -->
-                        <td class="whitespace-nowrap px-3 py-4 text-xs text-slate-400 font-mono-code">
+                        <td class="whitespace-nowrap px-3 py-3 text-xs font-mono-code tabular-nums u-text-secondary">
                             {% if company.last_dispatch_date %}
                             {{ company.last_dispatch_date|date:"d M Y" }}
                             {% else %}
-                            <span class="text-slate-600 italic">No dispatches yet</span>
+                            <span class="u-text-muted">&mdash;</span>
                             {% endif %}
                         </td>
 
-                        <!-- Actions -->
-                        <td class="whitespace-nowrap py-4 pl-3 pr-6 text-right space-x-2">
-                            <!-- View Detail Link -->
-                            <a href="{% url 'daily-core-box-detail' company.pk %}"
-                                class="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition">
-                                <span>View Details</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                </svg>
-                            </a>
-
-                            <!-- Delete Company Button -->
-                            <button type="button"
-                                onclick="openDeleteCompanyModal('{{ company.pk }}', '{{ company.name|escapejs }}')"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition"
-                                title="Delete Company">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
+                        <td class="whitespace-nowrap py-3 pl-3 pr-6 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="{% url 'daily-core-box-detail' company.pk %}"
+                                    class="inline-flex items-center h-8 px-3 rounded-md u-raised u-text-secondary u-hover-text text-xs font-medium transition-colors duration-150">
+                                    Details
+                                </a>
+                                <button type="button"
+                                    onclick="openDeleteCompanyModal('{{ company.pk }}', '{{ company.name|escapejs }}')"
+                                    class="h-8 px-3 rounded-md u-raised u-text-muted hover:text-rose-400 text-xs font-medium transition-colors duration-150">
+                                    Delete
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" class="py-12 text-center text-slate-500">
-                            <div class="max-w-sm mx-auto flex flex-col items-center">
-                                <svg class="w-12 h-12 text-slate-600 mb-3" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                </svg>
-                                <p class="text-sm font-semibold text-slate-400">No companies found</p>
-                                <p class="text-xs text-slate-500 mt-1">Use the "Add Company Name" form above to create
-                                    your first client company.</p>
-                            </div>
+                        <td colspan="5" class="py-12 text-center u-text-secondary">
+                            <p class="text-sm font-medium u-text">No companies found</p>
+                            <p class="text-xs u-text-muted mt-1">Use Add Company above to create your first client company</p>
                         </td>
                     </tr>
                     {% endfor %}
@@ -301,121 +189,98 @@
             </table>
         </div>
 
-        <!-- 2. Mobile Stacked Companies Cards (< 768px) with 44px Touch Targets -->
-        <div class="md:hidden divide-y divide-slate-800/80 bg-slate-950" id="mobileCompaniesCards">
+        <!-- Mobile Cards -->
+        <div class="md:hidden divide-y divide-slate-800/40" id="mobileCompaniesCards">
             {% for company in companies %}
-            <div class="company-row p-4 space-y-3 transition hover:bg-slate-900/40">
+            <div class="company-row p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <a href="{% url 'daily-core-box-detail' company.pk %}" class="flex items-center space-x-2.5 min-w-0 flex-1 group">
-                        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs text-cyan-400 group-hover:border-cyan-600 transition flex-shrink-0">
-                            {{ company.name|slice:":1"|upper }}
-                        </div>
-                        <span class="text-base font-bold text-white group-hover:text-cyan-300 company-name-text truncate">{{ company.name }}</span>
+                    <a href="{% url 'daily-core-box-detail' company.pk %}" class="text-base font-medium u-text company-name-text truncate">
+                        {{ company.name }}
                     </a>
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold font-mono-code bg-cyan-950 text-cyan-300 border border-cyan-800 flex-shrink-0">
-                        {{ company.total_boxes }} Boxes
+                    <span class="text-xs font-mono-code tabular-nums font-medium u-text shrink-0">
+                        {{ company.total_boxes }} boxes
                     </span>
                 </div>
 
-                <div class="flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-400">
-                    <span>{{ company.dispatch_count }} Dispatches</span>
-                    <span class="font-mono-code">
+                <div class="flex items-center justify-between text-xs py-2 px-3 rounded-lg u-raised u-text-secondary">
+                    <span class="font-mono-code tabular-nums">{{ company.dispatch_count }} dispatches</span>
+                    <span class="font-mono-code tabular-nums">
                         {% if company.last_dispatch_date %}
                         {{ company.last_dispatch_date|date:"d M Y" }}
                         {% else %}
-                        No dispatches yet
+                        No dispatches
                         {% endif %}
                     </span>
                 </div>
 
-                <!-- 44px action buttons -->
-                <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="grid grid-cols-2 gap-2">
                     <a href="{% url 'daily-core-box-detail' company.pk %}"
-                        class="inline-flex items-center justify-center space-x-1.5 px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition active:bg-slate-700">
-                        <span>View Details</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
+                        class="inline-flex items-center justify-center h-11 px-3 rounded-lg u-raised u-text text-xs font-medium">
+                        Details
                     </a>
                     <button type="button"
                         onclick="openDeleteCompanyModal('{{ company.pk }}', '{{ company.name|escapejs }}')"
-                        class="inline-flex items-center justify-center space-x-1.5 px-3 py-2.5 min-h-[44px] rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800 text-xs font-semibold text-rose-300 hover:text-white transition active:bg-rose-800">
-                        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                        <span>Delete</span>
+                        class="inline-flex items-center justify-center h-11 px-3 rounded-lg u-raised text-rose-400 text-xs font-medium">
+                        Delete
                     </button>
                 </div>
             </div>
             {% empty %}
-            <div class="py-12 text-center text-slate-500 p-4">
-                <p class="text-sm font-semibold text-slate-400">No companies found</p>
-                <p class="text-xs text-slate-500 mt-1">Use the form above to add your first client company.</p>
+            <div class="py-12 text-center u-text-secondary p-4">
+                <p class="text-sm font-medium u-text">No companies found</p>
+                <p class="text-xs u-text-muted mt-1">Add your first client company above</p>
             </div>
             {% endfor %}
         </div>
     </section>
 </div>
 
-<!-- Modal: Delete Company Confirmation -->
-<div id="deleteCompanyModal"
-    class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl">
-        <div class="flex items-center space-x-3 text-rose-400 mb-4">
-            <div class="p-2 rounded-xl bg-rose-950/80 border border-rose-800">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-            </div>
-            <h3 class="text-lg font-bold text-white">Delete Company</h3>
+<!-- Modal: Delete Company -->
+<div id="deleteCompanyModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md rounded-xl u-card p-6 shadow-lg space-y-5">
+        <div class="flex items-center justify-between pb-4 border-b u-border">
+            <h3 class="text-base font-medium u-text">Delete Company</h3>
+            <button type="button" onclick="closeDeleteCompanyModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <p class="text-sm text-slate-300 mb-6">
-            Are you sure you want to delete <span id="deleteCompanyName" class="font-bold text-white"></span>? All
-            associated daily core box dispatch records will be permanently removed.
+        <p class="text-sm u-text-secondary">
+            Delete <span id="deleteCompanyName" class="font-medium u-text"></span> and all of its dispatch records?
         </p>
 
-        <form method="post" action="{% url 'daily-core-box-list' %}" class="flex items-center justify-end space-x-3">
+        <form method="post" action="{% url 'daily-core-box-list' %}" class="flex items-center justify-end gap-2 pt-4 border-t u-border">
             {% csrf_token %}
             <input type="hidden" name="action" value="delete_company">
             <input type="hidden" name="company_id" id="deleteCompanyId">
 
             <button type="button" onclick="closeDeleteCompanyModal()"
-                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                class="h-10 px-4 rounded-lg u-raised u-text-secondary u-hover-text text-sm font-medium">
                 Cancel
             </button>
             <button type="submit"
-                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-lg shadow-rose-900/40">
-                Yes, Delete
+                class="h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors duration-150">
+                Delete
             </button>
         </form>
     </div>
 </div>
-
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-    // Live Search for Companies
     const companySearch = document.getElementById('companySearch');
     if (companySearch) {
         companySearch.addEventListener('input', function () {
             const query = this.value.toLowerCase().trim();
-            const rows = document.querySelectorAll('.company-row');
-            rows.forEach(row => {
+            document.querySelectorAll('.company-row').forEach(row => {
                 const nameEl = row.querySelector('.company-name-text');
                 const text = nameEl ? nameEl.textContent.toLowerCase() : '';
-                if (text.includes(query)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                row.style.display = text.includes(query) ? '' : 'none';
             });
         });
     }
 
-    // Delete Company Modal
     function openDeleteCompanyModal(companyId, companyName) {
         document.getElementById('deleteCompanyId').value = companyId;
         document.getElementById('deleteCompanyName').textContent = companyName;
@@ -426,12 +291,9 @@
         document.getElementById('deleteCompanyModal').classList.add('hidden');
     }
 
-    // Close on click outside
     window.addEventListener('click', function (e) {
         const modal = document.getElementById('deleteCompanyModal');
-        if (e.target === modal) {
-            closeDeleteCompanyModal();
-        }
+        if (e.target === modal) closeDeleteCompanyModal();
     });
 </script>
 {% endblock %}

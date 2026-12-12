@@ -116,7 +116,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'core_erp.wsgi.application'
-ASGI_APPLICATION = 'core_erp.asgi.application'
 
 
 # Database Configuration
@@ -249,8 +248,9 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 # (and a disk sync) to every request. Sessions still last SESSION_COOKIE_AGE from login.
 SESSION_SAVE_EVERY_REQUEST = False
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+IS_PRODUCTION = not DEBUG and 'test' not in sys.argv
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_HTTPONLY = False
@@ -264,7 +264,7 @@ SECURE_REFERRER_POLICY = 'same-origin'
 # Reverse proxy headers for Render / Cloud load balancers (ensures CSRF and Host headers match).
 # Only trusted in production, where a real proxy sets them. On a local machine there is no
 # proxy, so honouring these headers would let any client spoof the host / "is HTTPS" state.
-if not DEBUG:
+if IS_PRODUCTION:
     USE_X_FORWARDED_HOST = True
     USE_X_FORWARDED_PORT = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

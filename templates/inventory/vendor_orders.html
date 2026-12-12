@@ -1,98 +1,91 @@
 {% extends 'base.html' %}
 
-{% block title %}Vendor & Company Orders | Global-IMS{% endblock %}
+{% block title %}Vendor Orders | Global-IMS{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
-    <!-- Title & Action Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-800">
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-900/40">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                </svg>
-            </div>
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Vendor & Company Orders</h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                    Orders received from companies for core boxes. Track delivery dates and remove lines once fulfilled.
-                </p>
-            </div>
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b u-border">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-medium u-text">Vendor Orders</h1>
+            <p class="mt-1 text-sm u-text-secondary">Incoming core box orders and scheduled delivery dates</p>
         </div>
 
-        <div class="flex items-center space-x-3">
-            <!-- Add Order Button -->
-            <button
-                type="button"
-                id="openAddOrderBtn"
-                onclick="openAddOrderModal()"
-                class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-900/40 hover:shadow-cyan-900/60 transition focus:outline-none focus:ring-2 focus:ring-cyan-400"
-            >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>Add Order</span>
-            </button>
+        <button
+            type="button"
+            id="openAddOrderBtn"
+            onclick="openAddOrderModal()"
+            class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 u-ease focus:outline-none focus:ring-2 focus:ring-cyan-500 self-start sm:self-auto"
+        >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add order</span>
+        </button>
+    </div>
+
+    <!-- Summary Strip (3 equal figures, hairline divided) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 rounded-xl u-card divide-y sm:divide-y-0 sm:divide-x divide-slate-800/40">
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted">Active orders</p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums u-text">{{ total_orders_count }}</p>
+        </div>
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted flex items-center gap-2">
+                <span>Overdue</span>
+                {% if overdue_orders_count > 0 %}
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true"></span>
+                {% endif %}
+            </p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums {% if overdue_orders_count > 0 %}text-rose-400{% else %}u-text{% endif %}">{{ overdue_orders_count }}</p>
+        </div>
+        <div class="p-4 sm:p-5">
+            <p class="text-xs u-text-muted">Boxes ordered</p>
+            <p class="mt-2 text-2xl sm:text-3xl font-medium font-mono-code tabular-nums u-text">{{ total_boxes_count }}</p>
         </div>
     </div>
 
-    <!-- Quick Metrics Summary Bar -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="rounded-xl bg-slate-950 p-4 border border-slate-800 shadow-xl flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Active Orders</p>
-                <h3 class="mt-1 text-2xl font-extrabold text-white font-mono-code">{{ total_orders_count }}</h3>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-cyan-400">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-            </div>
-        </div>
-    </div>
-
-    <!-- Orders Main Table Card -->
-    <section aria-label="Purchase Orders Table" class="rounded-2xl bg-slate-950 border border-slate-800 shadow-xl overflow-hidden">
-        <!-- Table Header & Live Search -->
-        <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-950">
-            <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">
-                    Active Orders List
+    <!-- Orders Ledger Panel -->
+    <section aria-label="Purchase Orders Table" class="rounded-xl u-card overflow-hidden">
+        <!-- Toolbar & Search -->
+        <div class="p-4 sm:p-5 border-b u-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h2 class="text-sm font-medium u-text">Orders</h2>
+                <span class="text-xs font-mono-code tabular-nums u-text-muted">
+                    <span id="visibleOrdersCount">{{ total_orders_count }}</span>{% if filters_active %} of {{ all_orders_count }}{% endif %}
                 </span>
-                <span class="text-xs text-slate-500">(<span id="visibleOrdersCount">{{ total_orders_count }}</span>{% if filters_active %} of {{ all_orders_count }}{% endif %} orders)</span>
             </div>
 
-            <!-- Live Search Bar -->
-            <div class="relative w-full sm:w-80">
+            <div class="relative w-full sm:w-64">
                 <input
                     type="text"
                     id="orderSearch"
-                    placeholder="Search company, location or product..."
-                    class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                    placeholder="Search"
+                    class="w-full h-9 pl-9 pr-3 rounded-lg u-raised text-sm u-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
-                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg class="w-4 h-4 u-text-muted absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
             </div>
         </div>
 
-        <!-- Filter Bar -->
-        <form method="get" action="{% url 'vendor-order-list' %}" id="orderFilterForm" onsubmit="return false;" class="p-4 sm:p-5 border-b border-slate-800 bg-slate-900/30">
+        <!-- Filters -->
+        <form method="get" action="{% url 'vendor-order-list' %}" id="orderFilterForm" onsubmit="return false;" class="p-4 sm:p-5 border-b u-border">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                 <div class="space-y-1">
-                    <label for="filter_vendor" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Company / Vendor</label>
-                    <input type="text" name="vendor" id="filter_vendor" list="vendors_datalist" value="{{ filters.vendor }}" autocomplete="off" placeholder="Any company"
-                        class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
+                    <label for="filter_vendor" class="block text-xs u-text-secondary">Company</label>
+                    <input type="text" name="vendor" id="filter_vendor" list="vendors_datalist" value="{{ filters.vendor }}" autocomplete="off" placeholder="Any"
+                        class="w-full h-9 px-3 rounded-lg u-raised text-xs u-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
                 </div>
                 <div class="space-y-1">
-                    <label for="filter_location" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Location</label>
-                    <input type="text" name="location" id="filter_location" list="locations_datalist" value="{{ filters.location }}" autocomplete="off" placeholder="Any location"
-                        class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
+                    <label for="filter_location" class="block text-xs u-text-secondary">Location</label>
+                    <input type="text" name="location" id="filter_location" list="locations_datalist" value="{{ filters.location }}" autocomplete="off" placeholder="Any"
+                        class="w-full h-9 px-3 rounded-lg u-raised text-xs u-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
                 </div>
                 <div class="space-y-1">
-                    <label for="filter_box" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Core Box Type</label>
+                    <label for="filter_box" class="block text-xs u-text-secondary">Box type</label>
                     <select name="box" id="filter_box"
-                        class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition cursor-pointer">
+                        class="w-full h-9 px-3 rounded-lg u-raised text-xs u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer">
                         <option value="">All types</option>
                         {% for box_type in order_box_types %}
                         <option value="{{ box_type }}" {% if filters.box == box_type %}selected{% endif %}>{{ box_type }}</option>
@@ -100,35 +93,34 @@
                     </select>
                 </div>
                 <div class="space-y-1">
-                    <label for="filter_order_from" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Order Date From</label>
+                    <label for="filter_order_from" class="block text-xs u-text-secondary">Order from</label>
                     <input type="date" name="order_from" id="filter_order_from" value="{{ filters.order_from }}"
-                        class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
+                        class="w-full h-9 px-3 rounded-lg u-raised text-xs font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
                 </div>
                 <div class="space-y-1">
-                    <label for="filter_order_to" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Order Date To</label>
+                    <label for="filter_order_to" class="block text-xs u-text-secondary">Order to</label>
                     <input type="date" name="order_to" id="filter_order_to" value="{{ filters.order_to }}"
-                        class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition">
+                        class="w-full h-9 px-3 rounded-lg u-raised text-xs font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150">
                 </div>
                 <div class="space-y-1">
-                    <label for="filter_status" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Delivery Status</label>
+                    <label for="filter_status" class="block text-xs u-text-secondary">Status</label>
                     <select name="status" id="filter_status"
-                        class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition cursor-pointer">
+                        class="w-full h-9 px-3 rounded-lg u-raised text-xs u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer">
                         <option value="" {% if not filters.status %}selected{% endif %}>All</option>
-                        <option value="due" {% if filters.status == 'due' %}selected{% endif %}>Due (date passed)</option>
+                        <option value="due" {% if filters.status == 'due' %}selected{% endif %}>Overdue</option>
                         <option value="upcoming" {% if filters.status == 'upcoming' %}selected{% endif %}>Upcoming</option>
                     </select>
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-2 mt-3">
+            <div class="flex items-center justify-end mt-3">
                 {% if filters_active %}
-                <!-- Page was opened with filters in the URL: reload the full list -->
                 <a href="{% url 'vendor-order-list' %}" id="clearFiltersBtn"
-                    class="inline-flex items-center justify-center px-4 py-2 min-h-[36px] rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition">
+                    class="inline-flex items-center justify-center h-9 px-3 rounded-lg u-raised text-xs font-medium u-text-secondary u-hover-text transition-colors duration-150">
                     Clear Filters
                 </a>
                 {% else %}
                 <button type="button" id="clearFiltersBtn" onclick="clearOrderFilters()"
-                    class="hidden inline-flex items-center justify-center px-4 py-2 min-h-[36px] rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition">
+                    class="hidden inline-flex items-center justify-center h-9 px-3 rounded-lg u-raised text-xs font-medium u-text-secondary u-hover-text transition-colors duration-150">
                     Clear Filters
                 </button>
                 {% endif %}
@@ -140,248 +132,214 @@
             </datalist>
         </form>
 
-        <!-- 1. Desktop & Tablet Table (>= 768px) -->
+        <!-- 1. Desktop Table (>= 768px) -->
         <div class="hidden md:block overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-800 text-left text-sm" id="ordersTable">
-                <thead class="bg-slate-900/60 text-xs uppercase font-semibold text-slate-400">
-                    <tr>
-                        <th scope="col" class="py-3.5 pl-6 pr-3">Company / Vendor</th>
-                        <th scope="col" class="px-3 py-3.5">Core Box Type</th>
-                        <th scope="col" class="px-3 py-3.5">Quantity</th>
-                        <th scope="col" class="px-3 py-3.5">Order Date</th>
-                        <th scope="col" class="px-3 py-3.5">Delivery Date</th>
-                        <th scope="col" class="py-3.5 pl-3 pr-6 text-right">Actions</th>
+            <table class="min-w-full divide-y divide-slate-800/40 text-left text-sm" id="ordersTable">
+                <thead>
+                    <tr class="text-xs font-medium u-text-muted border-b u-border">
+                        <th scope="col" class="py-3 pl-6 pr-3 font-medium">Company</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Box type</th>
+                        <th scope="col" class="px-3 py-3 font-medium text-right">Quantity</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Order Date</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Delivery</th>
+                        <th scope="col" class="py-3 pl-3 pr-6 font-medium text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60 bg-slate-950 text-slate-200" id="tableBody">
+                <tbody class="divide-y divide-slate-800/30" id="tableBody">
                     {% for order in purchase_orders %}
                     {% if order.expected_delivery_date < today %}
-                    <!-- Due Date Passed: subtle highlight -->
-                    <tr class="order-row bg-rose-950/20 hover:bg-rose-950/30 transition"
+                    <tr class="order-row bg-rose-950/20 u-row-hover transition-colors duration-150"
                         data-company="{{ order.vendor.company_name|lower }}" data-location="{{ order.location|lower }}"
                         data-box="{{ order.item.name }}" data-order-date="{{ order.order_date|date:'Y-m-d' }}" data-due="1">
                     {% else %}
-                    <!-- Normal Row -->
-                    <tr class="order-row hover:bg-slate-900/50 transition"
+                    <tr class="order-row u-row-hover transition-colors duration-150"
                         data-company="{{ order.vendor.company_name|lower }}" data-location="{{ order.location|lower }}"
                         data-box="{{ order.item.name }}" data-order-date="{{ order.order_date|date:'Y-m-d' }}" data-due="0">
                     {% endif %}
-                        <!-- 1. Company / Vendor Name -->
-                        <td class="whitespace-nowrap py-4 pl-6 pr-3">
-                            <span class="font-bold text-white text-sm block order-company">{{ order.vendor.company_name }}</span>
+                        <!-- Company -->
+                        <td class="whitespace-nowrap py-3 pl-6 pr-3">
+                            <span class="font-medium u-text block order-company">{{ order.vendor.company_name }}</span>
                             {% if order.location %}
-                            <span class="text-xs text-emerald-300 flex items-center gap-1 mt-0.5">
-                                <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span class="text-xs u-text-muted flex items-center gap-1 mt-1">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 <span class="order-location">{{ order.location }}</span>
                             </span>
                             {% endif %}
                             {% if order.vendor.contact_person or order.vendor.phone %}
-                            <span class="text-xs text-slate-400 block mt-0.5">
+                            <span class="text-xs u-text-muted block mt-1">
                                 {{ order.vendor.contact_person }}{% if order.vendor.phone %} &bull; {{ order.vendor.phone }}{% endif %}
                             </span>
                             {% endif %}
                         </td>
 
-                        <!-- 2. Core Box Type / Product -->
-                        <td class="whitespace-nowrap px-3 py-4">
-                            <span class="font-semibold text-white block order-product">{{ order.item.name }}</span>
+                        <!-- Box type -->
+                        <td class="whitespace-nowrap px-3 py-3 u-text-secondary order-product">
+                            {{ order.item.name }}
                         </td>
 
-                        <!-- 3. Quantity -->
-                        <td class="whitespace-nowrap px-3 py-4 font-mono-code font-bold text-base text-cyan-300">
-                            {{ order.quantity }} <span class="text-xs text-slate-400 font-normal">boxes</span>
+                        <!-- Quantity -->
+                        <td class="whitespace-nowrap px-3 py-3 text-right font-mono-code tabular-nums">
+                            <span class="font-medium u-text">{{ order.quantity }}</span>
+                            <span class="text-xs u-text-muted ml-1">boxes</span>
                         </td>
 
-                        <!-- 4. Order Date -->
-                        <td class="whitespace-nowrap px-3 py-4 font-mono-code text-xs text-slate-300 font-medium">
+                        <!-- Order Date -->
+                        <td class="whitespace-nowrap px-3 py-3 font-mono-code tabular-nums text-xs u-text-secondary">
                             {{ order.order_date|date:"Y-m-d" }}
                         </td>
 
-                        <!-- 4. Delivery Date -->
-                        <td class="whitespace-nowrap px-3 py-4 font-mono-code text-xs">
+                        <!-- Delivery Date -->
+                        <td class="whitespace-nowrap px-3 py-3 font-mono-code tabular-nums text-xs">
                             {% if order.expected_delivery_date < today %}
-                            <div class="flex items-center space-x-1.5 text-rose-300 font-bold">
-                                <svg class="w-4 h-4 text-rose-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                            <div class="inline-flex items-center gap-2 text-rose-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true"></span>
                                 <span>{{ order.expected_delivery_date|date:"Y-m-d" }}</span>
-                                <span class="text-[10px] uppercase tracking-wider text-rose-400 bg-rose-950 px-1.5 py-0.5 rounded border border-rose-800">Due</span>
+                                <span class="text-xs px-1.5 py-0.5 rounded bg-rose-950/60 border border-rose-800/50 text-rose-300">Due</span>
                             </div>
                             {% else %}
-                            <span class="text-slate-300 font-medium">{{ order.expected_delivery_date|date:"Y-m-d" }}</span>
+                            <span class="u-text-secondary">{{ order.expected_delivery_date|date:"Y-m-d" }}</span>
                             {% endif %}
                         </td>
 
-                        <!-- 5. Actions: Edit & Remove Buttons -->
-                        <td class="whitespace-nowrap py-4 pl-3 pr-6 text-right">
-                            <div class="flex items-center justify-end space-x-2">
+                        <!-- Actions -->
+                        <td class="whitespace-nowrap py-3 pl-3 pr-6 text-right">
+                            <div class="inline-flex items-center gap-2">
                                 <button
                                     type="button"
                                     onclick="openEditOrderModal('{{ order.id }}', '{{ order.vendor.company_name|escapejs }}', '{{ order.item.name|escapejs }}', '{{ order.quantity }}', '{{ order.expected_delivery_date|date:'Y-m-d' }}', '{{ order.order_date|date:'Y-m-d' }}', '{{ order.location|escapejs }}')"
-                                    class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900 text-amber-300 hover:text-white border border-amber-800/80 hover:border-amber-700 text-xs font-semibold transition shadow-sm"
-                                    title="Edit order details"
+                                    class="h-8 px-3 rounded-md u-raised text-xs font-medium u-text-secondary u-hover-text transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                 >
-                                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    <span>Edit</span>
+                                    Edit
                                 </button>
                                 <button
                                     type="button"
                                     onclick="openRemoveOrderModal('{{ order.id }}', '{{ order.vendor.company_name|escapejs }}', '{{ order.item.name|escapejs }}', '{{ order.quantity }}')"
-                                    class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 hover:text-white border border-rose-800/80 hover:border-rose-700 text-xs font-semibold transition shadow-sm"
-                                    title="Remove line from vendor orders"
+                                    class="h-8 px-3 rounded-md u-raised text-xs font-medium u-text-muted hover:text-rose-400 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-rose-500"
                                 >
-                                    <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                    <span>Remove</span>
+                                    Remove
                                 </button>
                             </div>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" class="py-12 text-center text-slate-400">
-                            <div class="flex flex-col items-center justify-center">
-                                <svg class="h-10 w-10 text-slate-600 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                                </svg>
-                                {% if filters_active %}
-                                <p class="text-sm font-bold text-slate-200">No Orders Match These Filters</p>
-                                <p class="text-xs text-slate-500 mt-1 max-w-sm">Change the filters above or click "Clear Filters" to see all orders.</p>
-                                {% else %}
-                                <p class="text-sm font-bold text-slate-200">No Orders in List</p>
-                                <p class="text-xs text-slate-500 mt-1 max-w-sm">Click "Add Order" above to register an incoming company order for core boxes.</p>
-                                {% endif %}
-                            </div>
+                        <td colspan="6" class="py-12 text-center u-text-secondary">
+                            {% if filters_active %}
+                            <p class="text-sm font-medium u-text">No Orders Match These Filters</p>
+                            <p class="text-xs u-text-muted mt-1">Adjust the filters above or clear them to show all orders</p>
+                            {% else %}
+                            <p class="text-sm font-medium u-text">No active orders</p>
+                            <p class="text-xs u-text-muted mt-1">Use Add order to record an incoming core box order</p>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
                     <tr id="noMatchRow" class="hidden">
                         <td colspan="6" class="py-12 text-center">
-                            <p class="text-sm font-bold text-slate-200">No Orders Match These Filters</p>
-                            <p class="text-xs text-slate-500 mt-1">Change the filters above or click "Clear Filters" to see all orders.</p>
+                            <p class="text-sm font-medium u-text">No Orders Match These Filters</p>
+                            <p class="text-xs u-text-muted mt-1">Adjust the filters above or clear them to show all orders</p>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- 2. Mobile Stacked Cards (< 768px) with 44px Minimum Touch Targets -->
-        <div class="md:hidden divide-y divide-slate-800/80 bg-slate-950" id="mobileCardsBody">
+        <!-- 2. Mobile Stacked Cards (< 768px) -->
+        <div class="md:hidden divide-y divide-slate-800/40" id="mobileCardsBody">
             {% for order in purchase_orders %}
-            <div class="order-row p-4 space-y-3 transition hover:bg-slate-900/40 {% if order.expected_delivery_date < today %}bg-rose-950/15{% endif %}"
+            <div class="order-row p-4 space-y-3 {% if order.expected_delivery_date < today %}bg-rose-950/20{% endif %}"
                 data-company="{{ order.vendor.company_name|lower }}" data-location="{{ order.location|lower }}"
                 data-box="{{ order.item.name }}" data-order-date="{{ order.order_date|date:'Y-m-d' }}"
                 data-due="{% if order.expected_delivery_date < today %}1{% else %}0{% endif %}">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
-                        <h3 class="font-bold text-white text-base order-company truncate">{{ order.vendor.company_name }}</h3>
+                        <h3 class="font-medium u-text text-base order-company truncate">{{ order.vendor.company_name }}</h3>
                         {% if order.location %}
-                        <p class="text-xs text-emerald-300 flex items-center gap-1 mt-0.5">
-                            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <p class="text-xs u-text-muted flex items-center gap-1 mt-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             <span class="order-location truncate">{{ order.location }}</span>
                         </p>
                         {% endif %}
                         {% if order.vendor.contact_person or order.vendor.phone %}
-                        <p class="text-xs text-slate-400 mt-0.5">
+                        <p class="text-xs u-text-muted mt-1">
                             {{ order.vendor.contact_person }}{% if order.vendor.phone %} &bull; {{ order.vendor.phone }}{% endif %}
                         </p>
                         {% endif %}
                     </div>
                     {% if order.expected_delivery_date < today %}
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold font-mono-code uppercase tracking-wider text-rose-300 bg-rose-950/80 border border-rose-800 flex-shrink-0">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium text-rose-300 bg-rose-950/60 border border-rose-800/50 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true"></span>
                         Due
                     </span>
                     {% endif %}
                 </div>
 
-                <div class="flex items-center justify-between text-xs py-2.5 px-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div class="flex items-center justify-between text-xs py-2.5 px-3 rounded-lg u-raised">
                     <div>
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Core Box</span>
-                        <span class="font-semibold text-white order-product">{{ order.item.name }}</span>
+                        <span class="u-text-muted block">Box type</span>
+                        <span class="font-medium u-text order-product">{{ order.item.name }}</span>
                     </div>
                     <div class="text-right">
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Quantity</span>
-                        <span class="text-base font-bold font-mono-code text-cyan-300">{{ order.quantity }} <span class="text-[11px] text-slate-400 font-normal">boxes</span></span>
+                        <span class="u-text-muted block">Quantity</span>
+                        <span class="text-sm font-medium font-mono-code tabular-nums u-text">{{ order.quantity }} <span class="text-xs u-text-muted font-normal">boxes</span></span>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between text-xs text-slate-400 pt-0.5">
-                    <span class="text-[11px]">Order Date:</span>
-                    <span class="font-mono-code font-medium text-slate-200">{{ order.order_date|date:"Y-m-d" }}</span>
+                <div class="flex items-center justify-between text-xs u-text-muted">
+                    <span>Order Date</span>
+                    <span class="font-mono-code tabular-nums u-text-secondary">{{ order.order_date|date:"Y-m-d" }}</span>
                 </div>
 
-                <div class="flex items-center justify-between text-xs text-slate-400 pt-0.5">
-                    <span class="text-[11px]">Delivery Date:</span>
-                    <span class="font-mono-code font-medium {% if order.expected_delivery_date < today %}text-rose-400 font-bold{% else %}text-slate-200{% endif %}">
+                <div class="flex items-center justify-between text-xs u-text-muted">
+                    <span>Delivery</span>
+                    <span class="font-mono-code tabular-nums {% if order.expected_delivery_date < today %}text-rose-400 font-medium{% else %}u-text-secondary{% endif %}">
                         {{ order.expected_delivery_date|date:"Y-m-d" }}
                     </span>
                 </div>
 
-                <!-- 44px minimum touch target action buttons -->
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button
                         type="button"
                         onclick="openEditOrderModal('{{ order.id }}', '{{ order.vendor.company_name|escapejs }}', '{{ order.item.name|escapejs }}', '{{ order.quantity }}', '{{ order.expected_delivery_date|date:'Y-m-d' }}', '{{ order.order_date|date:'Y-m-d' }}', '{{ order.location|escapejs }}')"
-                        class="inline-flex items-center justify-center space-x-1.5 px-3 py-2.5 min-h-[44px] rounded-xl bg-amber-950/70 hover:bg-amber-900 text-amber-300 hover:text-white border border-amber-800/80 text-xs font-semibold transition shadow-sm active:bg-amber-800"
+                        class="inline-flex items-center justify-center h-11 px-3 rounded-lg u-raised text-xs font-medium u-text transition-colors duration-150"
                     >
-                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>Edit</span>
+                        Edit
                     </button>
                     <button
                         type="button"
                         onclick="openRemoveOrderModal('{{ order.id }}', '{{ order.vendor.company_name|escapejs }}', '{{ order.item.name|escapejs }}', '{{ order.quantity }}')"
-                        class="inline-flex items-center justify-center space-x-1.5 px-3 py-2.5 min-h-[44px] rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-300 hover:text-white border border-rose-800/80 text-xs font-semibold transition shadow-sm active:bg-rose-800"
+                        class="inline-flex items-center justify-center h-11 px-3 rounded-lg u-raised text-xs font-medium text-rose-400 transition-colors duration-150"
                     >
-                        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                        <span>Remove</span>
+                        Remove
                     </button>
                 </div>
             </div>
             {% empty %}
-            <div class="py-12 text-center text-slate-400 p-4">
+            <div class="py-12 text-center u-text-secondary p-4">
                 {% if filters_active %}
-                <p class="text-sm font-bold text-slate-200">No Orders Match These Filters</p>
-                <p class="text-xs text-slate-500 mt-1">Change the filters above or tap "Clear Filters" to see all orders.</p>
+                <p class="text-sm font-medium u-text">No Orders Match These Filters</p>
+                <p class="text-xs u-text-muted mt-1">Adjust the filters above or tap Clear Filters</p>
                 {% else %}
-                <p class="text-sm font-bold text-slate-200">No Orders in List</p>
-                <p class="text-xs text-slate-500 mt-1">Click "Add Order" above to register an incoming company order for core boxes.</p>
+                <p class="text-sm font-medium u-text">No active orders</p>
+                <p class="text-xs u-text-muted mt-1">Tap Add order to record an incoming core box order</p>
                 {% endif %}
             </div>
             {% endfor %}
             <div id="noMatchCard" class="hidden py-12 text-center p-4">
-                <p class="text-sm font-bold text-slate-200">No Orders Match These Filters</p>
-                <p class="text-xs text-slate-500 mt-1">Change the filters above or tap "Clear Filters" to see all orders.</p>
+                <p class="text-sm font-medium u-text">No Orders Match These Filters</p>
+                <p class="text-xs u-text-muted mt-1">Adjust the filters above or tap Clear Filters</p>
             </div>
         </div>
     </section>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL 1: ADD COMPANY / VENDOR ORDER                                        -->
-<!-- ========================================================================= -->
-<div id="addOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 hidden transition-opacity">
-    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl p-5 sm:p-7 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-cyan-950/80 border border-cyan-800/60 text-cyan-400 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white tracking-tight">Add Company / Vendor Order</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Register an order received from a company for core boxes.</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeAddOrderModal()" class="text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+<!-- MODAL 1: ADD ORDER -->
+<div id="addOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-xl u-card p-6 space-y-5 shadow-lg">
+        <div class="flex items-center justify-between pb-4 border-b u-border">
+            <h3 class="text-base font-medium u-text">Add order</h3>
+            <button type="button" onclick="closeAddOrderModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
@@ -389,10 +347,9 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="add_order">
 
-            <!-- 1. Company / Vendor Name -->
             <div class="space-y-1.5">
-                <label for="company_name" class="block text-xs font-bold uppercase tracking-wider text-cyan-400">
-                    Company / Vendor Name <span class="text-rose-400">*</span>
+                <label for="company_name" class="block text-xs font-medium u-text-secondary">
+                    Company <span class="text-rose-400">*</span>
                 </label>
                 <input
                     type="text"
@@ -401,21 +358,19 @@
                     list="vendors_datalist"
                     required
                     autocomplete="off"
-                    placeholder="e.g. Apex Metals, Premier Construction Ltd"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition font-medium"
+                    placeholder="Apex Metals"
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm u-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
                 <datalist id="vendors_datalist">
                     {% for v in vendors %}
                     <option value="{{ v.company_name }}">{{ v.company_name }}{% if v.GST_number %} ({{ v.GST_number }}){% endif %}</option>
                     {% endfor %}
                 </datalist>
-                <p class="text-[11px] text-slate-500">Pick from existing companies or type a new company name directly.</p>
             </div>
 
-            <!-- 1b. Vendor Location (optional) -->
             <div class="space-y-1.5">
-                <label for="order_location" class="block text-xs font-bold uppercase tracking-wider text-cyan-400">
-                    Location <span class="text-slate-500 normal-case font-medium tracking-normal">(optional)</span>
+                <label for="order_location" class="block text-xs font-medium u-text-secondary">
+                    Location <span class="u-text-muted font-normal">(optional)</span>
                 </label>
                 <input
                     type="text"
@@ -424,45 +379,29 @@
                     list="locations_datalist"
                     maxlength="255"
                     autocomplete="off"
-                    placeholder="e.g. Nagpur, Site 4 - Chandrapur"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition font-medium"
+                    placeholder="Nagpur"
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm u-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
-                <p class="text-[11px] text-slate-500">Type the vendor / delivery location manually. Leave blank if not needed.</p>
             </div>
 
-            <!-- 2. Type of Core Box -->
             <div class="space-y-1.5">
-                <label for="box_name" class="block text-xs font-bold uppercase tracking-wider text-cyan-400">
-                    Type of Core Box <span class="text-rose-400">*</span>
+                <label for="box_name" class="block text-xs font-medium u-text-secondary">
+                    Box type <span class="text-rose-400">*</span>
                 </label>
-                <div class="relative">
-                    <select
-                        name="box_name"
-                        id="box_name"
-                        required
-                        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition font-medium appearance-none pr-10 cursor-pointer"
-                    >
-                        <option value="" disabled selected>-- Select Type of Core Box --</option>
-                        <option value="BQ without Lid">BQ without Lid</option>
-                        <option value="NQ with Lid">NQ with Lid</option>
-                        <option value="HQ with Lid">HQ with Lid</option>
-                        <option value="Trunk (Peti)">Trunk (Peti)</option>
-                        {% for item in items %}
-                        {% if item.name != "BQ without Lid" and item.name != "NQ with Lid" and item.name != "HQ with Lid" and item.name != "Trunk (Peti)" %}
-                        <option value="{{ item.name }}">{{ item.name }}</option>
-                        {% endif %}
-                        {% endfor %}
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </div>
-                </div>
+                <select
+                    name="box_name"
+                    id="box_name"
+                    required
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer"
+                >
+                    <option value="" disabled selected>Select box type</option>
+                    {% include 'inventory/partials/box_type_options.html' with items=items %}
+                </select>
             </div>
 
-            <!-- 3. Quantity -->
             <div class="space-y-1.5">
-                <label for="order_quantity" class="block text-xs font-bold uppercase tracking-wider text-cyan-400">
-                    Quantity Needed <span class="text-rose-400">*</span>
+                <label for="order_quantity" class="block text-xs font-medium u-text-secondary">
+                    Quantity <span class="text-rose-400">*</span>
                 </label>
                 <input
                     type="number"
@@ -470,81 +409,67 @@
                     id="order_quantity"
                     min="1"
                     required
-                    placeholder="e.g. 100"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
-                >
-                <p class="text-[11px] text-slate-500">Total core boxes needed.</p>
-            </div>
-
-            <!-- 4. Order Date -->
-            <div class="space-y-1.5">
-                <label for="order_date" class="block text-xs font-bold uppercase tracking-wider text-cyan-400">
-                    Order Date <span class="text-rose-400">*</span>
-                </label>
-                <input
-                    type="date"
-                    name="order_date"
-                    id="order_date"
-                    value="{{ default_order_date }}"
-                    required
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
-                >
-                <p class="text-[11px] text-slate-500">Date the order was received. Defaults to today.</p>
-            </div>
-
-            <!-- 5. Delivery Date -->
-            <div class="space-y-1.5">
-                <label for="expected_delivery_date" class="block text-xs font-bold uppercase tracking-wider text-cyan-400">
-                    Delivery Date <span class="text-rose-400">*</span>
-                </label>
-                <input
-                    type="date"
-                    name="expected_delivery_date"
-                    id="expected_delivery_date"
-                    value="{{ default_delivery_date }}"
-                    required
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono-code focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                    placeholder="100"
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm font-mono-code tabular-nums u-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
             </div>
 
-            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label for="order_date" class="block text-xs font-medium u-text-secondary">
+                        Order date <span class="text-rose-400">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        name="order_date"
+                        id="order_date"
+                        value="{{ default_order_date }}"
+                        required
+                        class="w-full h-10 px-3 rounded-lg u-raised text-sm font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                    >
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="expected_delivery_date" class="block text-xs font-medium u-text-secondary">
+                        Delivery date <span class="text-rose-400">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        name="expected_delivery_date"
+                        id="expected_delivery_date"
+                        value="{{ default_delivery_date }}"
+                        required
+                        class="w-full h-10 px-3 rounded-lg u-raised text-sm font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                    >
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-4 border-t u-border">
                 <button
                     type="button"
                     onclick="closeAddOrderModal()"
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition"
+                    class="h-10 px-4 rounded-lg u-raised text-sm font-medium u-text-secondary u-hover-text transition-colors duration-150"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
-                    class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold shadow-lg shadow-cyan-900/40 transition"
+                    class="h-10 px-4 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
-                    Create Order
+                    Create order
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL 2: REMOVE ORDER LINE CONFIRMATION                                    -->
-<!-- ========================================================================= -->
-<div id="removeOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 hidden transition-opacity">
-    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl p-5 sm:p-7 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-rose-950 text-rose-400 border border-rose-800 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white tracking-tight">Remove Vendor Order</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Remove this order line from the vendor orders list.</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeRemoveOrderModal()" class="text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+<!-- MODAL 2: REMOVE ORDER -->
+<div id="removeOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-md rounded-xl u-card p-6 space-y-5 shadow-lg">
+        <div class="flex items-center justify-between pb-4 border-b u-border">
+            <h3 class="text-base font-medium u-text">Remove order</h3>
+            <button type="button" onclick="closeRemoveOrderModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
@@ -553,51 +478,37 @@
             <input type="hidden" name="action" value="remove_order">
             <input type="hidden" name="order_id" id="removeOrderId">
 
-            <p class="text-sm text-slate-300">
-                Are you sure you want to remove this line for <strong class="text-white" id="removeCompanyTitle">-</strong>?
+            <p class="text-sm u-text-secondary">
+                Remove this order line for <span class="font-medium u-text" id="removeCompanyTitle">-</span>?
             </p>
-            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 font-mono-code">
-                <span id="removeProductDetails" class="text-cyan-400 font-bold">-</span>
-            </div>
+            <div class="p-3 rounded-lg u-raised text-xs font-mono-code tabular-nums u-text" id="removeProductDetails">-</div>
 
-            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+            <div class="flex items-center justify-end gap-2 pt-4 border-t u-border">
                 <button
                     type="button"
                     onclick="closeRemoveOrderModal()"
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition"
+                    class="h-10 px-4 rounded-lg u-raised text-sm font-medium u-text-secondary u-hover-text transition-colors duration-150"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
-                    class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-md shadow-rose-900/30"
+                    class="h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-rose-500"
                 >
-                    Remove Line
+                    Remove line
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL 3: EDIT COMPANY / VENDOR ORDER                                       -->
-<!-- ========================================================================= -->
-<div id="editOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 hidden transition-opacity">
-    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl p-5 sm:p-7 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-amber-950/80 border border-amber-800/60 text-amber-400 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white tracking-tight">Edit Vendor Order</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Modify company, location, box type, quantity, or dates.</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeEditOrderModal()" class="text-slate-400 hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+<!-- MODAL 3: EDIT ORDER -->
+<div id="editOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-xl u-card p-6 space-y-5 shadow-lg">
+        <div class="flex items-center justify-between pb-4 border-b u-border">
+            <h3 class="text-base font-medium u-text">Edit order</h3>
+            <button type="button" onclick="closeEditOrderModal()" class="u-text-muted u-hover-text p-1" aria-label="Close">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
@@ -606,10 +517,9 @@
             <input type="hidden" name="action" value="edit_order">
             <input type="hidden" name="order_id" id="editOrderId">
 
-            <!-- 1. Company Name -->
             <div class="space-y-1.5">
-                <label for="edit_company_name" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Company / Vendor Name <span class="text-rose-400">*</span>
+                <label for="edit_company_name" class="block text-xs font-medium u-text-secondary">
+                    Company <span class="text-rose-400">*</span>
                 </label>
                 <input
                     type="text"
@@ -618,15 +528,13 @@
                     list="vendors_datalist"
                     required
                     autocomplete="off"
-                    placeholder="e.g. Apex Electricals Pvt Ltd"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition font-medium"
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
             </div>
 
-            <!-- 1b. Vendor Location (optional) -->
             <div class="space-y-1.5">
-                <label for="edit_location" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Location <span class="text-slate-500 normal-case font-medium tracking-normal">(optional)</span>
+                <label for="edit_location" class="block text-xs font-medium u-text-secondary">
+                    Location <span class="u-text-muted font-normal">(optional)</span>
                 </label>
                 <input
                     type="text"
@@ -635,44 +543,28 @@
                     list="locations_datalist"
                     maxlength="255"
                     autocomplete="off"
-                    placeholder="e.g. Nagpur, Site 4 - Chandrapur"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition font-medium"
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
             </div>
 
-            <!-- 2. Core Box Type / Product -->
             <div class="space-y-1.5">
-                <label for="edit_box_name" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Type of Box <span class="text-rose-400">*</span>
+                <label for="edit_box_name" class="block text-xs font-medium u-text-secondary">
+                    Box type <span class="text-rose-400">*</span>
                 </label>
-                <div class="relative">
-                    <select
-                        name="box_name"
-                        id="edit_box_name"
-                        required
-                        class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition font-medium appearance-none pr-10 cursor-pointer"
-                    >
-                        <option value="" disabled selected>-- Select Type of Box --</option>
-                        <option value="BQ without Lid">BQ without Lid</option>
-                        <option value="NQ with Lid">NQ with Lid</option>
-                        <option value="HQ with Lid">HQ with Lid</option>
-                        <option value="Trunk (Peti)">Trunk (Peti)</option>
-                        {% for item in items %}
-                        {% if item.name != "BQ without Lid" and item.name != "NQ with Lid" and item.name != "HQ with Lid" and item.name != "Trunk (Peti)" %}
-                        <option value="{{ item.name }}">{{ item.name }}</option>
-                        {% endif %}
-                        {% endfor %}
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </div>
-                </div>
+                <select
+                    name="box_name"
+                    id="edit_box_name"
+                    required
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150 cursor-pointer"
+                >
+                    <option value="" disabled selected>Select box type</option>
+                    {% include 'inventory/partials/box_type_options.html' with items=items %}
+                </select>
             </div>
 
-            <!-- 3. Quantity -->
             <div class="space-y-1.5">
-                <label for="edit_quantity" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Quantity Needed <span class="text-rose-400">*</span>
+                <label for="edit_quantity" class="block text-xs font-medium u-text-secondary">
+                    Quantity <span class="text-rose-400">*</span>
                 </label>
                 <input
                     type="number"
@@ -680,53 +572,51 @@
                     id="edit_quantity"
                     min="1"
                     required
-                    placeholder="e.g. 100"
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm font-mono-code focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
-                >
-                <p class="text-[11px] text-slate-500">Total core boxes needed.</p>
-            </div>
-
-            <!-- 4. Order Date -->
-            <div class="space-y-1.5">
-                <label for="edit_order_date" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Order Date <span class="text-rose-400">*</span>
-                </label>
-                <input
-                    type="date"
-                    name="order_date"
-                    id="edit_order_date"
-                    required
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono-code focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
+                    class="w-full h-10 px-3 rounded-lg u-raised text-sm font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
                 >
             </div>
 
-            <!-- 5. Delivery Date -->
-            <div class="space-y-1.5">
-                <label for="edit_expected_delivery_date" class="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Delivery Date <span class="text-rose-400">*</span>
-                </label>
-                <input
-                    type="date"
-                    name="expected_delivery_date"
-                    id="edit_expected_delivery_date"
-                    required
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono-code focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition"
-                >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label for="edit_order_date" class="block text-xs font-medium u-text-secondary">
+                        Order date <span class="text-rose-400">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        name="order_date"
+                        id="edit_order_date"
+                        required
+                        class="w-full h-10 px-3 rounded-lg u-raised text-sm font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                    >
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="edit_expected_delivery_date" class="block text-xs font-medium u-text-secondary">
+                        Delivery date <span class="text-rose-400">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        name="expected_delivery_date"
+                        id="edit_expected_delivery_date"
+                        required
+                        class="w-full h-10 px-3 rounded-lg u-raised text-sm font-mono-code tabular-nums u-text focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-colors duration-150"
+                    >
+                </div>
             </div>
 
-            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+            <div class="flex items-center justify-end gap-2 pt-4 border-t u-border">
                 <button
                     type="button"
                     onclick="closeEditOrderModal()"
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-800 transition"
+                    class="h-10 px-4 rounded-lg u-raised text-sm font-medium u-text-secondary u-hover-text transition-colors duration-150"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
-                    class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white text-xs font-bold shadow-lg shadow-amber-950/40 transition"
+                    class="h-10 px-4 rounded-lg u-accent-btn text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
-                    Update Order
+                    Update order
                 </button>
             </div>
         </form>
@@ -734,7 +624,6 @@
 </div>
 
 <script>
-    // Instant filtering: runs on every keystroke / selection, no button or page reload
     const filterInputIds = ['orderSearch', 'filter_vendor', 'filter_location', 'filter_box', 'filter_order_from', 'filter_order_to', 'filter_status'];
     const val = id => (document.getElementById(id)?.value || '').trim();
 
@@ -801,7 +690,6 @@
         el.addEventListener('change', applyOrderFilters);
     });
 
-    // Modal Control: Add Order
     function openAddOrderModal() {
         document.getElementById('addOrderModal').classList.remove('hidden');
     }
@@ -809,7 +697,6 @@
         document.getElementById('addOrderModal').classList.add('hidden');
     }
 
-    // Modal Control: Edit Order
     function openEditOrderModal(orderId, companyName, boxName, quantity, deliveryDate, orderDate, location) {
         document.getElementById('editOrderId').value = orderId;
         document.getElementById('edit_company_name').value = companyName;
@@ -831,7 +718,6 @@
         document.getElementById('editOrderModal').classList.add('hidden');
     }
 
-    // Modal Control: Remove Order Line
     function openRemoveOrderModal(orderId, companyName, productName, quantity) {
         document.getElementById('removeOrderId').value = orderId;
         document.getElementById('removeCompanyTitle').textContent = companyName;
@@ -842,7 +728,6 @@
         document.getElementById('removeOrderModal').classList.add('hidden');
     }
 
-    // Close on escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeAddOrderModal();

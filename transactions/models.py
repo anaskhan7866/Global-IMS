@@ -259,12 +259,5 @@ class PurchaseOrder(models.Model):
             models.Index(fields=['order_date']),
         ]
 
-    @property
-    def is_overdue(self) -> bool:
-        """
-        Returns True if the order is still Pending and its expected delivery date is in the past.
-        """
-        return self.status == PurchaseOrderStatus.PENDING and self.expected_delivery_date < timezone.localdate()
-
     def __str__(self) -> str:
         return f"PO #{self.id or 'New'}: {self.vendor.company_name} - {self.quantity} x {self.item.name} ({self.status})"

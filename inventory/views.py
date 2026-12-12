@@ -67,6 +67,58 @@ def _clean_text(raw, max_length: int) -> str:
     return (raw or '').strip()[:max_length]
 
 
+def _parse_iso_date(raw, default=None):
+    """Parse an ISO (YYYY-MM-DD) date string, returning `default` if blank or invalid."""
+    if not raw:
+        return default
+    try:
+        return datetime.date.fromisoformat(str(raw).strip())
+    except (ValueError, TypeError):
+        return default
+
+
+def _is_whole_quantity_valid(quantity: Decimal, is_whole: bool) -> bool:
+    """Finished goods are counted in whole pieces; tonnes allow decimals."""
+    return (not is_whole) or quantity == quantity.to_integral_value()
+
+
+def _get_or_create_contact(company_name: str, contact_type: str) -> Contact:
+    """Return an existing contact of the given type and name, or create one without MultipleObjectsReturned."""
+    contact = Contact.objects.filter(type=contact_type, company_name__iexact=company_name).first()
+    if not contact:
+        contact = Contact.objects.create(type=contact_type, company_name=company_name, is_active=True)
+    return contact
+
+
+def _backfill_zero_weight(item: Item, raw_weight) -> None:
+    """Assign an explicit positive unit weight when an item still has weight 0.000."""
+    if raw_weight and item.weight == Decimal('0.000'):
+        try:
+            w_val = _to_decimal(raw_weight)
+            if w_val > Decimal('0'):
+                item.weight = w_val
+                item.save(update_fields=['weight', 'updated_at'])
+        except (ValueError, TypeError):
+            pass
+
+
+def _save_core_box_dispatch(company: Company, box_type: str, quantity: int, dispatch_date: datetime.date, extras: dict, attachment) -> DailyCoreBoxDispatch:
+    """Create and persist a DailyCoreBoxDispatch linked to any matching catalog item."""
+    matched_item = Item.objects.filter(name__iexact=box_type, is_active=True).first()
+    dispatch = DailyCoreBoxDispatch(
+        company=company,
+        box_type=box_type,
+        item=matched_item,
+        quantity=quantity,
+        dispatch_date=dispatch_date,
+        **extras,
+    )
+    if attachment:
+        apply_dispatch_attachment(dispatch, attachment)
+    dispatch.save()
+    return dispatch
+
+
 def get_loggable_items():
     """
     Active items offered when logging production: finished goods, or every active item when
@@ -181,10 +233,6 @@ class EmployeeListView(LoginRequiredMixin, ListView):
                     Sum('production_logs__quantity', filter=current_month_filter),
                     Value(0)
                 ),
-                boxes_manufactured=Coalesce(
-                    Sum('production_logs__quantity', filter=current_month_filter),
-                    Value(0)
-                ),
                 today_boxes=Coalesce(
                     Sum('production_logs__quantity', filter=today_filter),
                     Value(0)
@@ -234,26 +282,6 @@ class EmployeeListView(LoginRequiredMixin, ListView):
                 is_active=is_active_val
             )
 
-            # Optional: if initial boxes for today were entered when adding the employee
-            initial_boxes_raw = request.POST.get('initial_boxes', '').strip()
-            if initial_boxes_raw:
-                try:
-                    initial_qty = _to_quantity(initial_boxes_raw)
-                    if initial_qty > 0:
-                        item = get_or_resolve_production_item(_to_pk(request.POST.get('item_id')))
-                        ProductionLog.objects.create(
-                            employee=emp,
-                            item=item,
-                            quantity=initial_qty
-                        )
-                        messages.success(
-                            request,
-                            f"Employee '{emp.full_name}' registered with {initial_qty} boxes built today."
-                        )
-                        return redirect('employee-list')
-                except (ValueError, TypeError):
-                    pass
-
             messages.success(request, f"Employee '{emp.full_name}' was registered successfully.")
             return redirect('employee-list')
 
@@ -276,22 +304,12 @@ class EmployeeListView(LoginRequiredMixin, ListView):
                 return redirect('employee-list')
 
             item = get_or_resolve_production_item(item_id=item_id, item_name=box_name, weight=raw_weight)
-            if raw_weight and item.weight == Decimal('0.000'):
-                try:
-                    w_val = _to_decimal(raw_weight)
-                    if w_val > Decimal('0'):
-                        item.weight = w_val
-                        item.save(update_fields=['weight', 'updated_at'])
-                except (ValueError, TypeError):
-                    pass
+            _backfill_zero_weight(item, raw_weight)
 
-            target_date = timezone.localdate()
-            raw_date = request.POST.get('production_date') or request.POST.get('date')
-            if raw_date:
-                try:
-                    target_date = datetime.date.fromisoformat(raw_date.strip())
-                except (ValueError, TypeError):
-                    pass
+            target_date = _parse_iso_date(
+                request.POST.get('production_date') or request.POST.get('date'),
+                default=timezone.localdate(),
+            )
 
             ProductionLog.objects.create(
                 employee=emp,
@@ -418,10 +436,10 @@ class EmployeeDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         employee = self.object
 
-        # Resolve target month (URL kwarg or GET parameter, fallback to current month)
+        # Resolve target month (query param overrides path kwarg so the Period selector works)
         today = timezone.localdate()
         request_get = self.request.GET if hasattr(self, 'request') and self.request else {}
-        raw_month = self.kwargs.get('month') or request_get.get('month', today.month)
+        raw_month = request_get.get('month') or self.kwargs.get('month') or today.month
         try:
             month = int(raw_month)
             if not 1 <= month <= 12:
@@ -529,21 +547,9 @@ class EmployeeDetailView(LoginRequiredMixin, DetailView):
                 return redirect('employee-detail', pk=self.object.pk, month=self.kwargs.get('month', timezone.localdate().month))
 
             item = get_or_resolve_production_item(item_id=item_id, item_name=box_name, weight=raw_weight)
-            if raw_weight and item.weight == Decimal('0.000'):
-                try:
-                    w_val = _to_decimal(raw_weight)
-                    if w_val > Decimal('0'):
-                        item.weight = w_val
-                        item.save(update_fields=['weight', 'updated_at'])
-                except (ValueError, TypeError):
-                    pass
+            _backfill_zero_weight(item, raw_weight)
 
-            target_date = timezone.localdate()
-            if raw_date:
-                try:
-                    target_date = datetime.date.fromisoformat(raw_date.strip())
-                except (ValueError, TypeError):
-                    pass
+            target_date = _parse_iso_date(raw_date, default=timezone.localdate())
 
             log = ProductionLog.objects.create(
                 employee=self.object,
@@ -556,7 +562,10 @@ class EmployeeDetailView(LoginRequiredMixin, DetailView):
                 request,
                 f"Logged {quantity} boxes of '{item.name}' for {self.object.full_name} ({log.production_date})."
             )
-            return redirect('employee-detail', pk=self.object.pk, month=log.production_date.month)
+            url = reverse('employee-detail', kwargs={'pk': self.object.pk, 'month': log.production_date.month})
+            if log.production_date.year != timezone.localdate().year:
+                url = f"{url}?year={log.production_date.year}"
+            return redirect(url)
 
         elif action == 'delete_date':
             raw_date = request.POST.get('production_date') or request.POST.get('date')
@@ -604,16 +613,6 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
     context_object_name = 'purchase_orders'
     template_name = 'inventory/vendor_orders.html'
 
-    @staticmethod
-    def _parse_date(raw):
-        """Parse an ISO (YYYY-MM-DD) date string, returning None if blank or invalid."""
-        if not raw:
-            return None
-        try:
-            return datetime.date.fromisoformat(str(raw).strip())
-        except (ValueError, TypeError):
-            return None
-
     def get_filters(self):
         """Read the active filter values from the query string."""
         request = getattr(self, 'request', None)
@@ -623,8 +622,8 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
             'vendor': (params.get('vendor') or '').strip(),
             'location': (params.get('location') or '').strip(),
             'box': (params.get('box') or '').strip(),
-            'order_from': self._parse_date(params.get('order_from')),
-            'order_to': self._parse_date(params.get('order_to')),
+            'order_from': _parse_iso_date(params.get('order_from')),
+            'order_to': _parse_iso_date(params.get('order_to')),
             'status': status if status in ('due', 'upcoming') else '',
         }
 
@@ -657,6 +656,8 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
 
         context['today'] = today
         context['total_orders_count'] = len(orders)
+        context['overdue_orders_count'] = sum(1 for o in orders if o.expected_delivery_date < today)
+        context['total_boxes_count'] = sum(o.quantity for o in orders)
 
         # Active filters (for re-populating the filter bar)
         filters = self.get_filters()
@@ -679,8 +680,8 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
         )
         context['default_order_date'] = today.isoformat()
 
-        # Suppliers / Companies for auto-completion datalist
-        context['vendors'] = Contact.objects.filter(is_active=True).order_by('company_name')
+        # Suppliers / Vendors for auto-completion datalist
+        context['vendors'] = Contact.objects.filter(type=ContactType.VENDOR, is_active=True).order_by('company_name')
 
         # Items catalog for core box suggestions
         context['items'] = Item.objects.filter(is_active=True).order_by('name')
@@ -703,21 +704,15 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
             raw_quantity = request.POST.get('quantity')
             raw_weight = request.POST.get('weight')
             raw_delivery_date = request.POST.get('expected_delivery_date') or request.POST.get('delivery_date')
-            order_date = self._parse_date(request.POST.get('order_date')) or timezone.localdate()
+            order_date = _parse_iso_date(request.POST.get('order_date'), default=timezone.localdate())
             location = (request.POST.get('location') or '').strip()[:255]
 
-            # 1. Resolve or Create Vendor / Company
+            # 1. Resolve or Create Vendor
             vendor = None
             if vendor_id:
-                vendor = Contact.objects.filter(pk=vendor_id).first()
+                vendor = Contact.objects.filter(pk=vendor_id, type=ContactType.VENDOR).first()
             if not vendor and company_name:
-                vendor = Contact.objects.filter(company_name__iexact=company_name).first()
-                if not vendor:
-                    vendor = Contact.objects.create(
-                        type=ContactType.VENDOR,
-                        company_name=company_name,
-                        is_active=True
-                    )
+                vendor = _get_or_create_contact(company_name, ContactType.VENDOR)
 
             if not vendor:
                 messages.error(request, "Please enter or select a Company / Vendor name.")
@@ -738,23 +733,11 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
 
             # 3. Resolve Core Box Item (with optional weight spec)
             item = get_or_resolve_production_item(item_id=item_id, item_name=box_name, weight=raw_weight)
-            if raw_weight and item.weight == Decimal('0.000'):
-                try:
-                    w_val = _to_decimal(raw_weight)
-                    if w_val > Decimal('0'):
-                        item.weight = w_val
-                        item.save(update_fields=['weight', 'updated_at'])
-                except (ValueError, TypeError):
-                    pass
+            _backfill_zero_weight(item, raw_weight)
 
             # 4. Resolve Delivery Date
             today = timezone.localdate()
-            expected_date = today + datetime.timedelta(days=7)
-            if raw_delivery_date:
-                try:
-                    expected_date = datetime.date.fromisoformat(raw_delivery_date.strip())
-                except (ValueError, TypeError):
-                    pass
+            expected_date = _parse_iso_date(raw_delivery_date, default=today + datetime.timedelta(days=7))
 
             # 5. Create Order
             order = PurchaseOrder.objects.create(
@@ -791,16 +774,9 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
                 messages.error(request, "Order not found or already removed.")
                 return redirect('vendor-order-list')
 
-            # 1. Resolve or Create Vendor / Company
+            # 1. Resolve or Create Vendor
             if company_name:
-                vendor = Contact.objects.filter(company_name__iexact=company_name).first()
-                if not vendor:
-                    vendor = Contact.objects.create(
-                        type=ContactType.VENDOR,
-                        company_name=company_name,
-                        is_active=True
-                    )
-                order.vendor = vendor
+                order.vendor = _get_or_create_contact(company_name, ContactType.VENDOR)
 
             # 2. Resolve Quantity
             if raw_quantity:
@@ -816,14 +792,7 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
             # 3. Resolve Box Item & Weight
             if box_name:
                 item = get_or_resolve_production_item(item_name=box_name, weight=raw_weight)
-                if raw_weight and item.weight == Decimal('0.000'):
-                    try:
-                        w_val = _to_decimal(raw_weight)
-                        if w_val > Decimal('0'):
-                            item.weight = w_val
-                            item.save(update_fields=['weight', 'updated_at'])
-                    except (ValueError, TypeError):
-                        pass
+                _backfill_zero_weight(item, raw_weight)
                 order.item = item
             elif raw_weight:
                 try:
@@ -835,14 +804,12 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
                     pass
 
             # 4. Resolve Delivery Date
-            if raw_delivery_date:
-                try:
-                    order.expected_delivery_date = datetime.date.fromisoformat(raw_delivery_date.strip())
-                except (ValueError, TypeError):
-                    pass
+            parsed_delivery = _parse_iso_date(raw_delivery_date)
+            if parsed_delivery:
+                order.expected_delivery_date = parsed_delivery
 
             # 5. Order Date & Location (location is optional and may be cleared)
-            new_order_date = self._parse_date(request.POST.get('order_date'))
+            new_order_date = _parse_iso_date(request.POST.get('order_date'))
             if new_order_date:
                 order.order_date = new_order_date
             if 'location' in request.POST:
@@ -874,18 +841,6 @@ class VendorOrderListView(LoginRequiredMixin, ListView):
             )
             return redirect('vendor-order-list')
 
-        # Graceful fallback for add_vendor if invoked programmatically
-        elif action == 'add_vendor':
-            company_name = _clean_text(request.POST.get('company_name'), 255)
-            if company_name:
-                Contact.objects.get_or_create(
-                    type=ContactType.VENDOR,
-                    company_name=company_name,
-                    defaults={'is_active': True}
-                )
-                messages.success(request, f"Company '{company_name}' registered successfully.")
-            return redirect('vendor-order-list')
-
         messages.warning(request, "Unrecognized action.")
         return redirect('vendor-order-list')
 
@@ -906,14 +861,25 @@ class AddInventoryView(LoginRequiredMixin, View):
         total_units = sum((item.current_stock or 0) for item in items)
         low_stock_count = sum(1 for item in items if item.current_stock < 10)
 
+        finished_items = [i for i in all_items if i.type == ItemType.FINISHED_GOOD]
+        raw_items = [i for i in all_items if i.type == ItemType.RAW_MATERIAL]
+        preset_names = ('BQ without Lid', 'NQ with Lid', 'HQ with Lid', 'Trunk (Peti)')
+        preset_by_name = {}
+        for i in finished_items:
+            preset_by_name.setdefault(i.name, i.id)
+        add_stock_finished = [{'name': n, 'id': preset_by_name.get(n, '')} for n in preset_names] + [
+            {'name': i.name, 'id': i.id} for i in finished_items if i.name not in preset_names
+        ]
+
         return render(request, self.template_name, {
             'items': items,
             'total_items_count': total_items_count,
             'total_units': total_units,
             'low_stock_count': low_stock_count,
             'vendors': vendors,
-            'finished_items': [i for i in all_items if i.type == ItemType.FINISHED_GOOD],
-            'raw_items': [i for i in all_items if i.type == ItemType.RAW_MATERIAL],
+            'finished_items': finished_items,
+            'raw_items': raw_items,
+            'add_stock_finished': add_stock_finished,
         })
 
     def post(self, request, *args, **kwargs):
@@ -970,6 +936,17 @@ class AddInventoryView(LoginRequiredMixin, View):
 
             with transaction.atomic():
                 locked_item = Item.objects.select_for_update().get(pk=target_item.pk)
+                if not _is_whole_quantity_valid(new_quantity, locked_item.is_whole_unit):
+                    messages.error(request, "Quantity of a finished good must be a whole number of pieces.")
+                    return redirect('add-inventory')
+
+                target_weight = new_weight if new_weight is not None else locked_item.weight
+                if Item.objects.filter(
+                    name__iexact=new_name, type=locked_item.type, weight=target_weight
+                ).exclude(pk=locked_item.pk).exists():
+                    messages.error(request, f"A {locked_item.get_type_display()} named '{new_name}' already exists.")
+                    return redirect('add-inventory')
+
                 old_stock = locked_item.current_stock
 
                 stock_diff = new_quantity - old_stock
@@ -1108,6 +1085,10 @@ class AddInventoryView(LoginRequiredMixin, View):
             with transaction.atomic():
                 locked_item = Item.objects.select_for_update().get(pk=target_item.pk)
 
+                if not _is_whole_quantity_valid(quantity, locked_item.is_whole_unit):
+                    messages.error(request, "Quantity of a finished good must be a whole number of pieces.")
+                    return redirect('add-inventory')
+
                 if locked_item.current_stock < quantity:
                     messages.error(
                         request,
@@ -1233,6 +1214,9 @@ class AddInventoryView(LoginRequiredMixin, View):
             if target_item:
                 # Same product with same unit weight: increment stock
                 locked_item = Item.objects.select_for_update().get(pk=target_item.pk)
+                if not _is_whole_quantity_valid(quantity, locked_item.is_whole_unit):
+                    messages.error(request, "Quantity of a finished good must be a whole number of pieces.")
+                    return redirect('add-inventory')
                 old_stock = locked_item.current_stock
                 old_cost = locked_item.moving_average_cost
                 new_stock = old_stock + quantity
@@ -1275,6 +1259,9 @@ class AddInventoryView(LoginRequiredMixin, View):
             else:
                 # Same core box with different weight, or new core box product:
                 # Stored separately as a distinct item!
+                if not _is_whole_quantity_valid(quantity, True):
+                    messages.error(request, "Quantity of a finished good must be a whole number of pieces.")
+                    return redirect('add-inventory')
                 new_item = Item.objects.create(
                     name=product_name,
                     type=ItemType.FINISHED_GOOD,
@@ -1334,7 +1321,7 @@ class AddInventoryView(LoginRequiredMixin, View):
         except (ValueError, TypeError):
             messages.error(request, f"Please enter a valid quantity in {unit_label}.")
             return redirect('add-inventory')
-        if not is_raw and quantity != quantity.to_integral_value():
+        if not _is_whole_quantity_valid(quantity, not is_raw):
             messages.error(request, "Quantity of a finished good must be a whole number of pieces.")
             return redirect('add-inventory')
         quantity = quantity.quantize(Decimal('0.001'))
@@ -1607,9 +1594,9 @@ class DailyCoreBoxListView(LoginRequiredMixin, View):
     template_name = 'inventory/daily_core_box_list.html'
 
     def get(self, request, *args, **kwargs):
-        # Auto-sync companies from Contact catalog if Company table is empty
+        # Auto-sync client companies from Contact catalog if Company table is empty
         if not Company.objects.exists():
-            for contact in Contact.objects.all():
+            for contact in Contact.objects.filter(type=ContactType.CLIENT):
                 if contact.company_name and contact.company_name.strip():
                     Company.objects.get_or_create(name=contact.company_name.strip())
 
@@ -1653,18 +1640,19 @@ class DailyCoreBoxListView(LoginRequiredMixin, View):
                 messages.error(request, "Company name cannot be empty.")
                 return redirect('daily-core-box-list')
 
-            existing = Company.objects.filter(name__iexact=company_name).first()
-            if existing:
-                if not existing.is_active:
-                    existing.is_active = True
-                    existing.save(update_fields=['is_active'])
-                    messages.success(request, f"Re-activated company '{existing.name}'.")
-                else:
-                    messages.error(request, f"Company '{company_name}' already exists.")
-                return redirect('daily-core-box-list')
+            with transaction.atomic():
+                existing = Company.objects.filter(name__iexact=company_name).first()
+                if existing:
+                    if not existing.is_active:
+                        existing.is_active = True
+                        existing.save(update_fields=['is_active'])
+                        messages.success(request, f"Re-activated company '{existing.name}'.")
+                    else:
+                        messages.error(request, f"Company '{company_name}' already exists.")
+                    return redirect('daily-core-box-list')
 
-            company = Company.objects.create(name=company_name)
-            Contact.objects.get_or_create(company_name=company_name, defaults={'type': ContactType.CLIENT})
+                company = Company.objects.create(name=company_name)
+                _get_or_create_contact(company_name, ContactType.CLIENT)
             messages.success(request, f"Company '{company.name}' added successfully!")
             return redirect('daily-core-box-list')
 
@@ -1684,17 +1672,7 @@ class DailyCoreBoxListView(LoginRequiredMixin, View):
                 messages.error(request, extras_error)
                 return redirect('daily-core-box-list')
 
-            # 1. Resolve Company
-            company = None
-            if company_id:
-                company = Company.objects.filter(pk=company_id).first()
-            if not company and company_name:
-                company = Company.objects.filter(name__iexact=company_name).first()
-                if not company:
-                    company = Company.objects.create(name=company_name)
-                    Contact.objects.get_or_create(company_name=company_name, defaults={'type': ContactType.CLIENT})
-
-            if not company:
+            if not company_id and not company_name:
                 messages.error(request, "Please provide or select a Company name.")
                 return redirect('daily-core-box-list')
 
@@ -1712,27 +1690,22 @@ class DailyCoreBoxListView(LoginRequiredMixin, View):
                 return redirect('daily-core-box-list')
 
             # 4. Resolve Date
-            dispatch_date = timezone.localdate()
-            if raw_date:
-                try:
-                    dispatch_date = datetime.date.fromisoformat(raw_date.strip())
-                except (ValueError, TypeError):
-                    pass
+            dispatch_date = _parse_iso_date(raw_date, default=timezone.localdate())
 
-            # 5. Link with catalog Item if matching
-            matched_item = Item.objects.filter(name__iexact=box_type, is_active=True).first()
+            with transaction.atomic():
+                # 1. Resolve Company
+                company = Company.objects.filter(pk=company_id).first() if company_id else None
+                if not company and company_name:
+                    company = Company.objects.filter(name__iexact=company_name).first()
+                    if not company:
+                        company = Company.objects.create(name=company_name)
+                        _get_or_create_contact(company_name, ContactType.CLIENT)
 
-            dispatch = DailyCoreBoxDispatch(
-                company=company,
-                box_type=box_type,
-                item=matched_item,
-                quantity=quantity,
-                dispatch_date=dispatch_date,
-                **extras,
-            )
-            if attachment:
-                apply_dispatch_attachment(dispatch, attachment)
-            dispatch.save()
+                if not company:
+                    messages.error(request, "Please provide or select a Company name.")
+                    return redirect('daily-core-box-list')
+
+                _save_core_box_dispatch(company, box_type, quantity, dispatch_date, extras, attachment)
 
             messages.success(
                 request,
@@ -1764,26 +1737,35 @@ class DailyCoreBoxDetailView(LoginRequiredMixin, View):
     """
     template_name = 'inventory/daily_core_box_detail.html'
 
+    PAGE_SIZE = 50
+
     def get(self, request, pk, *args, **kwargs):
         company = get_object_or_404(Company, pk=pk)
 
-        # Date-wise entries ordered by latest first (image bytes are not loaded here)
-        dispatches = list(
+        page = _to_pk(request.GET.get('page')) or 1
+        offset = (page - 1) * self.PAGE_SIZE
+
+        base_qs = (
             company.dispatches.select_related('item').defer('attachment_data')
             .order_by('-dispatch_date', '-id')
         )
+        rows = list(base_qs[offset:offset + self.PAGE_SIZE + 1])
+        has_next = len(rows) > self.PAGE_SIZE
+        dispatches = rows[:self.PAGE_SIZE]
 
-        # Totals for the top cards, computed from the rows already loaded
-        total_core_boxes = sum(d.quantity for d in dispatches)
-        total_days = len({d.dispatch_date for d in dispatches})
-
-        # Breakdown by core box type
-        breakdown = {}
-        for d in dispatches:
-            row = breakdown.setdefault(d.box_type, {'box_type': d.box_type, 'total_qty': 0, 'entries_count': 0})
-            row['total_qty'] += d.quantity
-            row['entries_count'] += 1
-        box_breakdown = sorted(breakdown.values(), key=lambda r: -r['total_qty'])
+        if page == 1 and not has_next:
+            total_core_boxes = sum(d.quantity for d in dispatches)
+            total_days = len({d.dispatch_date for d in dispatches})
+            total_records = len(dispatches)
+        else:
+            agg = company.dispatches.aggregate(
+                total_boxes=Sum('quantity'),
+                total_days=Count('dispatch_date', distinct=True),
+                total_records=Count('id'),
+            )
+            total_core_boxes = agg['total_boxes'] or 0
+            total_days = agg['total_days'] or 0
+            total_records = agg['total_records'] or 0
 
         # Available catalog items for autocomplete
         box_items = Item.objects.filter(is_active=True).order_by('name')
@@ -1793,7 +1775,12 @@ class DailyCoreBoxDetailView(LoginRequiredMixin, View):
             'dispatches': dispatches,
             'total_core_boxes': total_core_boxes,
             'total_days': total_days,
-            'box_breakdown': box_breakdown,
+            'total_records': total_records,
+            'page_number': page,
+            'has_prev': page > 1,
+            'has_next': has_next,
+            'prev_page': page - 1,
+            'next_page': page + 1,
             'box_items': box_items,
             'today': timezone.localdate(),
         }
@@ -1828,26 +1815,8 @@ class DailyCoreBoxDetailView(LoginRequiredMixin, View):
                 messages.error(request, "Quantity must be a positive number greater than 0.")
                 return redirect('daily-core-box-detail', pk=company.pk)
 
-            dispatch_date = timezone.localdate()
-            if raw_date:
-                try:
-                    dispatch_date = datetime.date.fromisoformat(raw_date.strip())
-                except (ValueError, TypeError):
-                    pass
-
-            matched_item = Item.objects.filter(name__iexact=box_type, is_active=True).first()
-
-            dispatch = DailyCoreBoxDispatch(
-                company=company,
-                box_type=box_type,
-                item=matched_item,
-                quantity=quantity,
-                dispatch_date=dispatch_date,
-                **extras,
-            )
-            if attachment:
-                apply_dispatch_attachment(dispatch, attachment)
-            dispatch.save()
+            dispatch_date = _parse_iso_date(raw_date, default=timezone.localdate())
+            _save_core_box_dispatch(company, box_type, quantity, dispatch_date, extras, attachment)
 
             messages.success(
                 request,

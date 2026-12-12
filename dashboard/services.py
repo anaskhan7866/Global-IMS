@@ -60,8 +60,8 @@ class FinancialDashboardService:
 
         gross_profit = (total_revenue - total_cogs).quantize(Decimal('0.01'))
 
-        # Aggregate current on-hand inventory valuation across all items
-        inventory_aggregation = Item.objects.aggregate(
+        # Aggregate current on-hand inventory valuation across active items
+        inventory_aggregation = Item.objects.filter(is_active=True).aggregate(
             inventory_val_sum=Sum(
                 F('current_stock') * F('moving_average_cost'),
                 output_field=DecimalField(max_digits=18, decimal_places=4)

@@ -50,8 +50,57 @@
 }
 
 @layer components {
+  /* Graphite shell tokens (keep existing Tailwind classes working on other pages) */
+  :root {
+    --surface-sidebar: #0f0f10;
+    --surface-page: #141415;
+    --surface-card: #19191b;
+    --surface-raised: #232325;
+    --hairline: rgba(237, 237, 237, 0.08);
+    --text-primary: #ededed;
+    --text-secondary: #a1a1a6;
+    --text-muted: #787880;
+    --accent-solid: #0e7490;
+    --accent-hover: #0891b2;
+    --accent-ink: #22d3ee;
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :root[data-theme="light"] {
+    --surface-sidebar: #f4f4f5;
+    --surface-page: #fafafa;
+    --surface-card: #ffffff;
+    --surface-raised: #f4f4f5;
+    --hairline: rgba(23, 23, 23, 0.08);
+    --text-primary: #171717;
+    --text-secondary: #525252;
+    --text-muted: #737373;
+    --accent-solid: #0e7490;
+    --accent-hover: #155e75;
+    --accent-ink: #0e7490;
+  }
+
+  .u-sidebar { background-color: var(--surface-sidebar); border-color: var(--hairline); }
+  .u-page { background-color: var(--surface-page); color: var(--text-primary); }
+  .u-card { background-color: var(--surface-card); border: 1px solid var(--hairline); }
+  .u-raised { background-color: var(--surface-raised); border: 1px solid var(--hairline); }
+  .u-border { border-color: var(--hairline); }
+  .u-text { color: var(--text-primary); }
+  .u-text-secondary { color: var(--text-secondary); }
+  .u-text-muted { color: var(--text-muted); }
+  .u-raised:hover { color: var(--text-primary); }
+  .u-hover-text:hover { color: var(--text-primary); }
+  .u-row-hover:hover { background-color: var(--surface-raised); }
+  .u-accent-btn { background-color: var(--accent-solid); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+  .u-accent-btn:hover { background-color: var(--accent-hover); }
+  .u-nav-active { background-color: var(--surface-raised); color: var(--text-primary); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+  .u-nav-idle { color: var(--text-secondary); }
+  .u-nav-idle:hover { background-color: var(--surface-raised); color: var(--text-primary); }
+  .u-ease { transition-timing-function: var(--ease-out-expo); }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
   .font-mono-code {
     @apply font-mono;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Theme switch: sun shows in dark mode (click for light), moon in light mode (click for dark) */

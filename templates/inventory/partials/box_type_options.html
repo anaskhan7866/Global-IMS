@@ -1,0 +1,9 @@
+<option value="BQ without Lid">BQ without Lid</option>
+<option value="NQ with Lid">NQ with Lid</option>
+<option value="HQ with Lid">HQ with Lid</option>
+<option value="Trunk (Peti)">Trunk (Peti)</option>
+{% for item in items %}
+{% if item.name != "BQ without Lid" and item.name != "NQ with Lid" and item.name != "HQ with Lid" and item.name != "Trunk (Peti)" %}
+<option value="{{ item.name }}">{{ item.name }}</option>
+{% endif %}
+{% endfor %}
