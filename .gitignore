@@ -30,12 +30,5 @@ local_settings.py
 .vscode/
 *.swp
 
-# Node & Mobile Dependencies
+# Node Dependencies
 node_modules/
-android/.gradle/
-android/app/build/
-android/build/
-android/local.properties
-ios/App/build/
-ios/App/Pods/
-.gradle/

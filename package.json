@@ -1,27 +1,13 @@
 {
   "name": "global-ims",
   "version": "1.0.0",
-  "description": "Global-IMS Native Mobile Shell",
+  "description": "Global-IMS web front-end build tooling (Tailwind CSS)",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "mobile:sync": "npx cap sync",
-    "mobile:android": "npx cap open android",
-    "mobile:ios": "npx cap open ios",
-    "mobile:build:android": "cd android && .\\gradlew.bat assembleDebug",
-    "mobile:build:android-release": "cd android && .\\gradlew.bat assembleRelease",
     "build:css": "tailwindcss -c tailwind.config.cjs -i static/src/app.css -o static/css/app.css --minify",
     "watch:css": "tailwindcss -c tailwind.config.cjs -i static/src/app.css -o static/css/app.css --watch"
-  },
-  "dependencies": {
-    "@capacitor/android": "^8.6.0",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/cli": "^8.6.0",
-    "@capacitor/core": "^8.6.0",
-    "@capacitor/ios": "^8.6.0",
-    "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.4"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17",

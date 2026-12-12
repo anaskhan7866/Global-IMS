@@ -41,10 +41,10 @@ if not DEBUG and ('django-insecure' in SECRET_KEY or len(SECRET_KEY) < 32):
 
 # Hosts this server may answer for. A wildcard ('*') would let an attacker send forged Host
 # headers (used in cache-poisoning / password-reset-link attacks), so the default is an
-# explicit list: local machine, Android emulator, and the Render deployment.
+# explicit list: local machine and the Render deployment.
 ALLOWED_HOSTS = env.list(
     'ALLOWED_HOSTS',
-    default=['localhost', '127.0.0.1', '[::1]', '10.0.2.2', '.onrender.com'],
+    default=['localhost', '127.0.0.1', '[::1]', '.onrender.com'],
 )
 
 CSRF_TRUSTED_ORIGINS = env.list(
@@ -52,11 +52,9 @@ CSRF_TRUSTED_ORIGINS = env.list(
     default=[
         'https://global-ims.onrender.com',
         'https://*.onrender.com',
-        'capacitor://localhost',
         'https://localhost',
         'http://localhost',
         'http://127.0.0.1',
-        'http://10.0.2.2:8000',
     ]
 )
 

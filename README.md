@@ -3,8 +3,8 @@
 Inventory and production management for a discrete manufacturing plant. Global-IMS tracks stock, bill-of-materials
 recipes, purchase and sales orders, worker output and daily dispatches, and turns them into a cost and profit dashboard.
 
-It's built with Django and PostgreSQL. It's also packaged as an Android app with Capacitor, so shop-floor staff can use it
-on their phones.
+It's a full-stack web application built with Django and PostgreSQL, with a responsive layout that also works in a
+phone's browser.
 
 ## What it does
 
@@ -53,8 +53,6 @@ calculations.
 | Frontend | Django templates, Tailwind CSS (pre-built), Chart.js |
 | Excel export | `openpyxl` |
 | Serving | Gunicorn, Uvicorn, WhiteNoise for static files |
-| Mobile | Capacitor (Android and iOS shells) |
-| CI | GitHub Actions builds the Android debug APK on every push to `main` |
 
 ## Project structure
 
@@ -65,8 +63,6 @@ transactions/    Contacts, purchase orders, the inventory ledger, and the order-
 dashboard/       Financial metrics service and dashboard view
 templates/       Shared and app templates
 static/          Tailwind source (static/src) and the built stylesheet (static/css)
-mobile_shell/    Fallback page for the Capacitor app
-android/, ios/   Native Capacitor projects
 build.sh         Production build script
 ensure_db_ready.py  Prepares the database and admin user on deploy
 ```
@@ -137,20 +133,6 @@ gunicorn core_erp.wsgi
 
 Set `DEBUG=False`, a strong `SECRET_KEY`, `ALLOWED_HOSTS`, `DATABASE_URL` and `DJANGO_SUPERUSER_PASSWORD` in the hosting
 environment.
-
-## Mobile app
-
-The Android and iOS apps are Capacitor shells that load the hosted web app, so they always run the latest version
-without a store update.
-
-- **Every push to `main`:** GitHub Actions builds a debug APK and uploads it as a workflow artifact.
-- **Building locally:**
-
-```bash
-npm install
-npm run mobile:sync
-npm run mobile:build:android
-```
 
 ## More detail
 
