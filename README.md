@@ -52,7 +52,7 @@ calculations.
 | Configuration | `django-environ` with a `.env` file |
 | Frontend | Django templates, Tailwind CSS (pre-built), Chart.js |
 | Excel export | `openpyxl` |
-| Serving | Gunicorn, Uvicorn, WhiteNoise for static files |
+| Serving | Gunicorn, WhiteNoise for static files |
 
 ## Project structure
 
